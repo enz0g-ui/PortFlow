@@ -37,6 +37,8 @@ export interface Brief {
   /** Copy-paste-ready LinkedIn line. */
   punchline: string;
   disclaimer?: string;
+  /** Correction datée, affichée en tête du brief ; la ligne à copier disparaît. */
+  correction?: string;
 }
 
 export const BRIEFS: Brief[] = [
@@ -67,10 +69,12 @@ export const BRIEFS: Brief[] = [
   },
   {
     slug: "predicted-vs-broadcast-eta-june-2026",
-    title: "We checked our ETA against the ship's own: 2.8 h vs 32.8 h",
-    dek: "Across 371 closed voyages to Rotterdam over the last 30 days, Port Flow's predicted ETA was off by 2.8 hours on average. The crew-broadcast ETA those same ships transmit was off by 32.8.",
+    title: "Withdrawn: our June 2026 ETA accuracy figures",
+    dek: "This brief compared our predicted ETA with the crew's own at Rotterdam. We no longer stand behind the comparison; the original text is kept below for the record.",
     publishedAt: "2026-06-12",
     tags: ["eta", "benchmark"],
+    correction:
+      "Correction, 1 December 2026: these figures are withdrawn. Our number used the last prediction before arrival, often made minutes before, against a crew ETA that could be much older, on a sample that included inland traffic and covered less than the 30 days stated. Please do not quote them. The benchmark is being rebuilt: portflow.uk/precision",
     event: [
       "Every tanker broadcasts an ETA in its AIS message — typed in by the crew. Desks lean on it for berth planning, demurrage and cargo timing, even though everyone knows it drifts.",
       "We measured how far. For every voyage that actually closed at Rotterdam in the last 30 days, we compared two ETAs against the real arrival: ours, and the ship's own broadcast.",

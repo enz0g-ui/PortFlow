@@ -48,8 +48,7 @@ export default function AboutPage() {
           Port Flow is a product of OCTOPODUS, an independent software studio
           (Laurent Guglielmetti, entreprise individuelle, France — SIREN
           491&nbsp;489&nbsp;654). Small, focused tools that do one job and do it
-          honestly. We&apos;d rather ship a real accuracy benchmark — good or bad —
-          than a marketing claim.
+          honestly. We&apos;d rather withdraw a number than publish one we can&apos;t stand behind.
         </p>
       </section>
 
@@ -91,13 +90,13 @@ export default function AboutPage() {
         <h2 className="text-lg font-semibold text-slate-100">What we stand by</h2>
         <ul className="mt-4 space-y-3 text-sm text-slate-400">
           <li>
-            <span className="font-medium text-slate-200">Published accuracy.</span>{" "}
-            Our predicted-ETA error is on the{" "}
+            <span className="font-medium text-slate-200">Accuracy we can defend.</span>{" "}
+            We withdrew our first ETA benchmark because the comparison was not
+            fair. The{" "}
             <Link href="/precision" className="text-sky-400 hover:text-sky-300">
-              benchmark page
-            </Link>
-            , measured against the broadcast ETA on the same closed voyages —
-            not hidden, and recomputed as voyages close.
+              rebuild is documented
+            </Link>{" "}
+            and will be published, good or bad.
           </li>
           <li>
             <span className="font-medium text-slate-200">Auditable screening.</span>{" "}
@@ -131,8 +130,7 @@ export default function AboutPage() {
           What Port Flow does <em>not</em> do
         </h2>
         <p className="mt-2 text-sm text-slate-400">
-          The limits below cost us sales. We publish them anyway — a benchmark
-          means nothing if the boundaries around it are hidden.
+          The limits below cost us sales. We publish them anyway.
         </p>
         <ul className="mt-4 space-y-3 text-sm text-slate-400">
           <li>

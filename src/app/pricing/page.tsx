@@ -12,7 +12,7 @@ const FAQ: ReadonlyArray<{ q: string; a: string }> = [
   },
   {
     q: "How is this different from MarineTraffic or Kpler?",
-    a: "We focus on decision signals for tanker desks — predicted ETA with a published accuracy benchmark, multi-regime sanctions screening, chokepoint transit and dark-event detection — at a fraction of an enterprise seat. And we publish our ETA accuracy; most don't.",
+    a: "We focus on decision signals for tanker desks — predicted ETA, multi-regime sanctions screening, chokepoint transit and dark-event detection — at a fraction of an enterprise seat.",
   },
   {
     q: "Can I try before paying?",
@@ -20,7 +20,7 @@ const FAQ: ReadonlyArray<{ q: string; a: string }> = [
   },
   {
     q: "What counts as a \"closed voyage\"?",
-    a: "A voyage that has reached its destination port, so we can compare the predicted ETA against the actual arrival. The accuracy benchmark is computed only on these.",
+    a: "A voyage that has reached its destination port, so we can compare the predicted ETA against the actual arrival.",
   },
   {
     q: "Can I cancel anytime?",

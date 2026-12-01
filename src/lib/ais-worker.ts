@@ -21,6 +21,7 @@ import type { Vessel } from "./types";
 import { startKpiSampler } from "./kpi";
 import { persistPosition, persistStatic } from "./db";
 import { observeVoyage } from "./voyages";
+import { noteCrewEta } from "./eta-bench";
 
 const STREAM_URL = "wss://stream.aisstream.io/v0/stream";
 const MIN_RECONNECT_MS = 1_000;
@@ -204,6 +205,7 @@ function handleMessage(raw: WebSocket.RawData): boolean {
         console.error("[db] persistStatic failed", err);
       }
       const broadcastEta = parseBroadcastEta(payload);
+      noteCrewEta(mmsi, broadcastEta);
       if (broadcastEta) {
         for (const p of PORTS) {
           try {

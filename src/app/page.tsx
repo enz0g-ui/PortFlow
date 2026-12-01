@@ -17,7 +17,7 @@ import { screenExamples } from "@/lib/screen";
 export const metadata: Metadata = {
   title: "Vessel sanctions screening, ship-to-ship contacts & tanker ETA",
   description:
-    "Screen any vessel or your whole fleet against OFAC, UK, UN and EU lists — and see which ships met a listed vessel at sea, from our own AIS receivers. Plus predicted ETAs with a published benchmark and live congestion across 51 ports.",
+    "Screen any vessel or your whole fleet against OFAC, UK, UN and EU lists — and see which ships met a listed vessel at sea, from our own AIS receivers. Plus predicted ETAs and live congestion across 51 ports.",
   alternates: { canonical: "https://portflow.uk" },
 };
 
@@ -35,12 +35,12 @@ const PERSONAS = [
   {
     tag: "Commodity traders",
     pain: "Cargo timing drives your P&L, but crew-declared ETAs drift by hours.",
-    gain: "Predicted ETAs and live congestion across 51 ports, with a published accuracy benchmark.",
+    gain: "Predicted ETAs and live congestion across 51 ports, with the crew's own ETA alongside.",
   },
 ];
 
 const FEATURES: Array<[stat: string, tone: string, title: string, body: string]> = [
-  ["MAE", "text-emerald-300", "Predicted ETA + published benchmark", "Our ETA vs the broadcast ETA, with an open RMSE/MAE benchmark — measured, not claimed."],
+  ["ETA", "text-emerald-300", "Predicted ETA", "Our own arrival estimate next to the crew's, refreshed as the ship moves."],
   ["51 · 13","text-sky-500", "Ports & chokepoints, live", "Real-time AIS coverage across the world's tanker hubs and the straits that matter."],
   ["×4", "text-sky-500", "Multi-regime sanctions screening", "UKSL, OFAC, UN-SC and EU in one pass, with an audit trail."],
   ["⌖", "text-amber-300", "Chokepoint transit alerts", "Hormuz, Suez, Bosphorus, Malacca — transit counts, dwell time and deviations."],
@@ -190,13 +190,11 @@ export default async function Home({
             Crew-declared ETAs drift by{" "}
             <span className="text-rose-300">hours</span>.
             <span className="block">
-              Ours are <span className="text-emerald-300">measured</span>.
+              We compute <span className="text-emerald-300">our own</span>.
             </span>
           </h2>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-400">
-            Predicted ETAs, live congestion and chokepoint alerts — with a{" "}
-            <span className="text-slate-200">published accuracy benchmark</span>
-            , not a marketing claim.
+            Predicted ETAs, live congestion and chokepoint alerts, on one desk.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="[&>button]:!bg-sky-500 [&>button]:!text-[#06121d] [&>button]:px-6 [&>button]:py-3 [&>button]:text-base [&>button]:font-semibold hover:[&>button]:!bg-sky-400">
@@ -252,7 +250,7 @@ export default async function Home({
             One screen, the whole tanker view
           </div>
           <h2 className="mb-9 text-2xl font-semibold tracking-[-0.02em] sm:text-[32px]">
-            Six building blocks, one public benchmark
+            Six building blocks
           </h2>
           <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(([stat, tone, title, body]) => (

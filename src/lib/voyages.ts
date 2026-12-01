@@ -14,6 +14,7 @@ import { getStatic, inStartupGrace } from "./store";
 import type { CargoClass, Vessel } from "./types";
 import { fireVesselEvent } from "./alerts";
 import { predictEtaV2 } from "./eta-v2";
+import { BENCHMARK_PAUSED, noteSeen, settleArrival, snapPrediction } from "./eta-bench";
 
 const NM_PER_DEG_LAT = 60;
 const PREDICTION_INTERVAL_MS = 5 * 60_000;
@@ -123,8 +124,23 @@ export function observeVoyage(opts: ObserveOpts) {
 
   if (!open) return;
 
+  if (open.arrived_ts == null && !(vessel.state === "moored" && vessel.zone)) {
+    noteSeen(open.voyage_id, ts);
+  }
+
   if (open.arrived_ts == null && vessel.state === "moored" && vessel.zone) {
     markVoyageArrived(open.voyage_id, ts, vessel.zone, vessel.draught);
+    try {
+      settleArrival({
+        voyageId: open.voyage_id,
+        mmsi,
+        port: portId,
+        startTs: open.start_ts,
+        arrivedTs: ts,
+      });
+    } catch (err) {
+      console.error("[eta-bench] settle failed", err);
+    }
     const portInfo = getPort(portId);
     void fireVesselEvent("vessel.arrived", {
       mmsi: open.mmsi,
@@ -165,6 +181,11 @@ export function observeVoyage(opts: ObserveOpts) {
       if (p) {
         setVoyagePrediction(open.voyage_id, p.eta, ts, p.offsetH);
         lastPredictionAt.set(open.voyage_id, ts);
+        try {
+          snapPrediction(open.voyage_id, mmsi, ts, p.eta);
+        } catch (err) {
+          console.error("[eta-bench] snap failed", err);
+        }
       }
     }
   }
@@ -240,6 +261,8 @@ export function getVoyageAccuracy(
     modelRmseOnBaselineHours: null,
     modelMaeOnBaselineHours: null,
   };
+  // Chiffres suspendus : les voyages restent exposés, pas leurs statistiques.
+  if (BENCHMARK_PAUSED) return { ...empty, voyages };
   if (voyages.length === 0) return empty;
 
   let sumSq = 0;

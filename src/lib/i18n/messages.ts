@@ -326,7 +326,7 @@ const fr: Messages = {
   "ws.maeBadgeTitle":
     "Précision ETA live vs l'ETA broadcast de l'équipage — voir /precision",
   "ws.benchBadgeTitle":
-    "Le benchmark se construit à mesure que les voyages se clôturent — voir /precision",
+    "Benchmark en reconstruction — voir /precision",
 };
 
 const en: Messages = {
@@ -619,7 +619,7 @@ const en: Messages = {
   "ws.maeBadgeTitle":
     "Live ETA accuracy vs the crew broadcast — see /precision",
   "ws.benchBadgeTitle":
-    "The benchmark builds as voyages close — see /precision",
+    "Benchmark being rebuilt — see /precision",
 };
 
 const nl: Messages = {

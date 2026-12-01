@@ -1,3 +1,4 @@
+import { BENCHMARK_PAUSED } from "@/lib/eta-bench";
 import { getVoyageAccuracy } from "@/lib/voyages";
 import { DEFAULT_PORT_ID, getPort } from "@/lib/ports";
 import type { NextRequest } from "next/server";
@@ -25,7 +26,8 @@ export async function GET(request: NextRequest) {
     baselineExcluded: result.baselineExcluded,
     modelRmseOnBaselineHours: result.modelRmseOnBaselineHours,
     modelMaeOnBaselineHours: result.modelMaeOnBaselineHours,
-    voyages: result.voyages.slice(0, 50).map((v) => ({
+    ...(BENCHMARK_PAUSED ? { note: "ETA benchmark being rebuilt, see https://portflow.uk/precision" } : {}),
+    voyages: BENCHMARK_PAUSED ? [] : result.voyages.slice(0, 50).map((v) => ({
       voyageId: v.voyage_id,
       mmsi: v.mmsi,
       cargoClass: v.cargo_class,

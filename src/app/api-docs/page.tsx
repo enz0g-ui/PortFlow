@@ -79,13 +79,13 @@ const ENDPOINTS: Endpoint[] = [
   {
     method: "GET",
     path: "/api/v1/ports/{id}/voyages/closed",
-    desc: "Recent closed voyages with arrival timestamp + RMSE benchmark.",
+    desc: "Recent closed voyages with arrival timestamp. Accuracy figures are null while the benchmark is rebuilt.",
     params: [{ name: "days", type: "int", note: "lookback window, default 30" }],
     example: `curl -H "Authorization: Bearer pf_xxxxxxxxxxxxxxx" \\
   "https://portflow.uk/api/v1/ports/rotterdam/voyages/closed?days=30"`,
     response: `{
   "port": "rotterdam", "windowDays": 30,
-  "voyages": [...], "rmseHours": 4.01, "baselineRmseHours": null
+  "voyages": [...], "rmseHours": null, "baselineRmseHours": null
 }`,
   },
   {

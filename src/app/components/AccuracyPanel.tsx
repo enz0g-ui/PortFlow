@@ -30,6 +30,18 @@ function fmtH(v: number | null | undefined): string {
 export function AccuracyPanel({ data }: Props) {
   const { t } = useI18n();
 
+  // Chiffres suspendus (benchmark en reconstruction) : renvoi vers la page.
+  if (data && data.maeHours == null) {
+    return (
+      <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-3 text-xs">
+        <div className="mb-1 uppercase tracking-wider text-slate-400">{t("section.accuracy")}</div>
+        <Link href="/precision" className="text-sky-400 hover:underline">
+          Benchmark being rebuilt →
+        </Link>
+      </div>
+    );
+  }
+
   const baselineN = data?.baselineCount ?? 0;
   const excluded = data?.baselineExcluded ?? 0;
   const baselineMeaningful = baselineN >= MIN_BASELINE_N;

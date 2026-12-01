@@ -1,5 +1,6 @@
 import { recentClosedVoyages } from "@/lib/db";
 import { getPort } from "@/lib/ports";
+import { BENCHMARK_PAUSED } from "@/lib/eta-bench";
 import { getVoyageAccuracy } from "@/lib/voyages";
 import { gate, withHeaders } from "@/lib/api-auth";
 import type { NextRequest } from "next/server";
@@ -27,6 +28,7 @@ export async function GET(
       windowDays: days,
       voyages,
       accuracy: {
+        ...(BENCHMARK_PAUSED ? { note: "ETA benchmark being rebuilt, see https://portflow.uk/precision" } : {}),
         sampleCount: accuracy.count,
         rmseHours: accuracy.rmseHours,
         maeHours: accuracy.maeHours,

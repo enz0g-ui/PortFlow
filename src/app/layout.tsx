@@ -47,21 +47,21 @@ export const metadata: Metadata = {
     template: "%s · Port Flow",
   },
   description:
-    "Real-time multi-port AIS — predicted ETA vs broadcast benchmark, sanctions screening, chokepoint transit alerts. Built for commodity traders, freight forwarders, P&I underwriters.",
+    "Real-time multi-port AIS — predicted ETA, sanctions screening, chokepoint transit alerts. Built for commodity traders, freight forwarders, P&I underwriters.",
   applicationName: "Port Flow",
   openGraph: {
     type: "website",
     siteName: "Port Flow",
     title: "Port Flow · tanker intelligence",
     description:
-      "Real-time AIS across 51 ports — predicted ETA vs broadcast benchmark, sanctions screening, chokepoint transit alerts.",
+      "Real-time AIS across 51 ports — predicted ETA, sanctions screening, chokepoint transit alerts.",
     url: "https://portflow.uk",
   },
   twitter: {
     card: "summary_large_image",
     title: "Port Flow · tanker intelligence",
     description:
-      "Real-time AIS across 51 ports — predicted ETA vs broadcast benchmark, sanctions screening, chokepoint transit alerts.",
+      "Real-time AIS across 51 ports — predicted ETA, sanctions screening, chokepoint transit alerts.",
   },
   robots: {
     index: true,
@@ -114,7 +114,7 @@ const jsonLd = {
       operatingSystem: "Web",
       url: "https://portflow.uk",
       description:
-        "Real-time multi-port AIS tanker intelligence — predicted ETA with a published RMSE benchmark, multi-regime sanctions screening (UKSL, OFAC, UN-SC, EU), chokepoint transit alerts, and dark fleet detection from AIS gap analysis.",
+        "Real-time multi-port AIS tanker intelligence — predicted ETA, multi-regime sanctions screening (UKSL, OFAC, UN-SC, EU), chokepoint transit alerts, and dark fleet detection from AIS gap analysis.",
       publisher: { "@id": "https://portflow.uk/#organization" },
       offers: {
         "@type": "Offer",

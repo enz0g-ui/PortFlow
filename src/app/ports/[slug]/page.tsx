@@ -4,16 +4,13 @@ import { notFound } from "next/navigation";
 import { Attributions } from "../../components/Attributions";
 import { DemoButton } from "../../components/DemoButton";
 import { NewsletterForm } from "../../components/NewsletterForm";
-import { getVoyageAccuracy } from "@/lib/voyages";
 import { PORTS, PORTS_BY_ID } from "@/lib/ports";
+import { computeKpiSnapshot } from "@/lib/kpi";
 import { meta } from "@/lib/store";
 
-// One indexable page per covered port: live activity + the ETA accuracy
-// benchmark measured on THIS port. Captures "<port> tanker congestion"-style
-// queries and gives prospects a direct link to their own terminal.
+// One indexable page per covered port: live activity and congestion. Captures
+// "<port> tanker congestion"-style queries.
 export const dynamic = "force-dynamic";
-
-const DAYS = 30;
 
 export async function generateMetadata({
   params,
@@ -24,16 +21,11 @@ export async function generateMetadata({
   const port = PORTS_BY_ID[slug];
   if (!port) return {};
   return {
-    title: `${port.name} tanker traffic, congestion & ETA accuracy`,
-    description: `Live tanker activity at ${port.name} (${port.country}): vessels in the zone now, and Port Flow's predicted-ETA accuracy vs the crew's broadcast ETA, measured on closed voyages.`,
+    title: `${port.name} tanker traffic & congestion`,
+    description: `Live tanker activity at ${port.name} (${port.country}): vessels in the zone now, share waiting at anchor, and predicted arrivals.`,
     alternates: { canonical: `https://portflow.uk/ports/${port.id}` },
     robots: { index: true, follow: true },
   };
-}
-
-function fmtH(v: number | null | undefined, digits = 2): string {
-  if (v === null || v === undefined) return "—";
-  return `${v.toFixed(digits)} h`;
 }
 
 function Stat({
@@ -71,17 +63,8 @@ export default async function PortPage({
   const port = PORTS_BY_ID[slug];
   if (!port) notFound();
 
-  const since = Date.now() - DAYS * 24 * 60 * 60 * 1000;
-  const acc = getVoyageAccuracy(port.id, since);
+  const kpi = computeKpiSnapshot(port.id);
   const vesselCount = meta.perPortStatus()[port.id]?.vesselCount ?? 0;
-
-  const mae = acc.modelMaeOnBaselineHours ?? acc.maeHours;
-  const baselineMae = acc.baselineMaeHours;
-  const delta =
-    mae !== null && baselineMae !== null && baselineMae > 0
-      ? ((mae - baselineMae) / baselineMae) * 100
-      : null;
-  const beats = delta !== null && delta < 0;
 
   const neighbours = PORTS.filter(
     (p) => p.region === port.region && p.id !== port.id,
@@ -95,10 +78,10 @@ export default async function PortPage({
         </Link>
         <div className="flex items-center gap-3 text-xs">
           <Link
-            href={`/precision?port=${port.id}`}
+            href="/precision"
             className="text-slate-400 hover:text-slate-200"
           >
-            Full benchmark →
+            ETA benchmark →
           </Link>
           <span className="[&>button]:!px-3 [&>button]:!py-1">
             <DemoButton />
@@ -128,21 +111,14 @@ export default async function PortPage({
           hint="live from public AIS"
         />
         <Stat
-          label={`Our ETA error (MAE, ${DAYS}d)`}
-          value={fmtH(mae)}
-          tone={beats ? "good" : "default"}
-          hint={`${acc.count} closed voyages`}
+          label="At anchor now"
+          value={String(kpi.anchored)}
+          hint="a proxy for waiting"
         />
         <Stat
-          label="Broadcast ETA error (MAE)"
-          value={baselineMae !== null ? fmtH(baselineMae) : "building…"}
-          hint={
-            delta !== null
-              ? beats
-                ? `we're ${Math.abs(delta).toFixed(0)}% closer on the same voyages`
-                : `gap of ${Math.abs(delta).toFixed(0)}% on the same voyages`
-              : `${acc.baselineCount} comparable voyages so far`
-          }
+          label="Moored now"
+          value={String(kpi.moored)}
+          hint="alongside, by navigation status"
         />
       </section>
 
@@ -153,14 +129,7 @@ export default async function PortPage({
         <ul className="list-disc space-y-1 pl-5 text-slate-400">
           <li>
             Predicted ETA for every inbound tanker, refreshed on each AIS
-            position — benchmarked publicly on{" "}
-            <Link
-              href={`/precision?port=${port.id}`}
-              className="underline hover:text-slate-200"
-            >
-              /precision
-            </Link>{" "}
-            and settled voyage by voyage on{" "}
+            position, and settled voyage by voyage on{" "}
             <Link href="/receipts" className="underline hover:text-slate-200">
               /receipts
             </Link>
@@ -216,7 +185,7 @@ export default async function PortPage({
           The weekly data brief
         </h2>
         <p className="mb-3 mt-1 max-w-xl text-sm text-slate-400">
-          Congestion anomalies, chokepoint moves and precision updates across
+          Congestion anomalies, chokepoint moves and new figures across
           51 ports — one email a week, numbers first.
         </p>
         <NewsletterForm source={`port-${port.id}`} />

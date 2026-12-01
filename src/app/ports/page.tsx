@@ -10,9 +10,9 @@ import { meta } from "@/lib/store";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Covered ports — live tanker activity & per-port ETA accuracy",
+  title: "Covered ports — live tanker activity and congestion",
   description:
-    "All ports tracked by Port Flow with live vessel counts, congestion by zone and a public per-port ETA accuracy benchmark.",
+    "All ports tracked by Port Flow with live vessel counts, congestion by zone and predicted arrivals.",
   alternates: { canonical: "https://portflow.uk/ports" },
   robots: { index: true, follow: true },
 };
@@ -45,8 +45,8 @@ export default async function PortsIndexPage() {
       <section className="space-y-4">
         <h1 className="text-3xl font-bold tracking-tight">Covered ports</h1>
         <p className="max-w-2xl text-base text-slate-300">
-          Live tanker activity, congestion by zone, and a public per-port ETA
-          accuracy benchmark — {PORTS.length} ports and counting.
+          Live tanker activity, congestion by zone and predicted arrivals —
+          {PORTS.length} ports and counting.
         </p>
       </section>
 

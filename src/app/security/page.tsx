@@ -108,9 +108,9 @@ export default function SecurityPage() {
           <Link href="/methodology" className="underline hover:text-slate-200">
             methodology
           </Link>
-          , a public{" "}
+          , an{" "}
           <Link href="/precision" className="underline hover:text-slate-200">
-            accuracy benchmark
+            ETA benchmark rebuilt in the open
           </Link>
           , a public{" "}
           <Link href="/status" className="underline hover:text-slate-200">

@@ -212,32 +212,6 @@ export default async function NewsPage() {
               )}
             </ul>
           </div>
-          {s.benchmark ? (
-            <div>
-              <div className="mb-2 text-sm font-medium text-slate-300">
-                ETA accuracy · Rotterdam · 30 days
-              </div>
-              <Link
-                href="/precision"
-                className="block rounded-xl border border-emerald-700/40 bg-emerald-500/5 p-4 hover:border-emerald-500"
-              >
-                <div className="text-slate-200">
-                  ours{" "}
-                  <span className="font-semibold text-emerald-300">
-                    {s.benchmark.ourMaeHours.toFixed(1)} h
-                  </span>{" "}
-                  vs broadcast{" "}
-                  <span className="font-semibold">
-                    {s.benchmark.broadcastMaeHours.toFixed(1)} h
-                  </span>
-                </div>
-                <div className="mt-1 text-xs text-slate-500">
-                  mean error on {s.benchmark.voyages} closed voyages · see the
-                  benchmark →
-                </div>
-              </Link>
-            </div>
-          ) : null}
         </div>
       </section>
 
@@ -249,10 +223,6 @@ export default async function NewsPage() {
         (parts of the Med and the Gulf) we say so rather than overstate. See the{" "}
         <Link href="/methodology" className="text-sky-400 hover:text-sky-300">
           methodology
-        </Link>{" "}
-        and{" "}
-        <Link href="/precision" className="text-sky-400 hover:text-sky-300">
-          accuracy benchmark
         </Link>
         .
       </p>

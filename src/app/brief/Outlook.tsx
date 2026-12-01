@@ -90,20 +90,18 @@ export function Outlook({
                   </dd>
                 ) : null}
               </div>
+              {o.errHours != null && o.errCount >= 20 ? (
               <div>
                 <dt className="text-[11px] uppercase tracking-wider text-slate-500">Typical error here</dt>
-                <dd className="font-mono text-lg text-slate-300">
-                  {o.errHours != null && o.errCount >= 20 ? `± ${fmtHours(o.errHours)}` : "—"}
+                <dd className="font-mono text-lg text-slate-300">± {fmtHours(o.errHours)}</dd>
+                <dd className="text-[11px] text-slate-500">
+                  median, {o.errCount} past arrivals predicted this far ahead ·{" "}
+                  <Link href="/precision" className="text-sky-400 hover:text-sky-300">
+                    how we measure
+                  </Link>
                 </dd>
-                {o.errHours != null && o.errCount >= 20 ? (
-                  <dd className="text-[11px] text-slate-500">
-                    median, {o.errCount} past arrivals predicted this far ahead ·{" "}
-                    <Link href="/precision" className="text-sky-400 hover:text-sky-300">
-                      how we measure
-                    </Link>
-                  </dd>
-                ) : null}
               </div>
+              ) : null}
             </dl>
           ) : likelyDeparture ? (
             <p className="mt-2 text-sm text-slate-300">

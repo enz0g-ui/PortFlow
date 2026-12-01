@@ -67,7 +67,7 @@ export default async function RootOg() {
           }}
         >
           {[
-            "ETA precision (RMSE published)",
+            "Predicted ETA",
             "13 chokepoints tracked",
             "Multi-regime sanctions",
             "Webhooks · API · CSV export",

@@ -1,6 +1,7 @@
 import { db } from "./db";
 import { getPort } from "./ports";
 import { getVessel } from "./store";
+import { BENCHMARK_PAUSED } from "./eta-bench";
 
 // « Ce qui vient » pour une fiche navire : voyage ouvert vers un port suivi,
 // heure d'arrivée prédite par notre modèle (ETA v2), heure annoncée par le
@@ -114,7 +115,7 @@ export function getVesselOutlook(mmsi: number): VesselOutlook | null {
         ? r.broadcast_eta
         : null;
     const m =
-      predictedEta != null ? typicalError(r.port, Math.max(0, (predictedEta - now) / H)) : { med: null, n: 0 };
+      predictedEta != null && !BENCHMARK_PAUSED ? typicalError(r.port, Math.max(0, (predictedEta - now) / H)) : { med: null, n: 0 };
     return {
       state,
       portId: r.port,

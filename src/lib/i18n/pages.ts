@@ -100,7 +100,7 @@ const fr: PageMessages = {
   "pricing.tier.free.price": "0 €",
   "pricing.tier.free.period": "",
   "pricing.tier.free.features":
-    "Les 51 ports accessibles dès l'inscription|Dashboard live · ETA prédit · RMSE public · sanctions visuelles|13 chokepoints monitored|7 j d'historique voyages|Visualisation seule — pas de watchlist · pas d'alertes · pas d'API|Fiches navire : 30 derniers jours",
+    "Les 51 ports accessibles dès l'inscription|Dashboard live · ETA prédit · sanctions visuelles|13 chokepoints monitored|7 j d'historique voyages|Visualisation seule — pas de watchlist · pas d'alertes · pas d'API|Fiches navire : 30 derniers jours",
   "pricing.tier.free.cta": "Démarrer",
   "pricing.cycle.monthly": "Mensuel",
   "pricing.cycle.yearly": "Annuel",
@@ -261,7 +261,7 @@ const fr: PageMessages = {
   "welcome.step3.card1.cta": "Aller au dashboard →",
   "welcome.step3.card2.title": "Mesurer la précision",
   "welcome.step3.card2.body":
-    "La page /precision publie le RMSE 30j vs ETA broadcast — ce qu'aucun concurrent ne fait.",
+    "La page /precision explique comment nous mesurons la précision de nos ETA (benchmark en reconstruction).",
   "welcome.step3.card2.cta": "Voir /precision →",
   "welcome.step3.card3.title": "Évaluer un risque",
   "welcome.step3.card3.body":
@@ -316,7 +316,7 @@ const fr: PageMessages = {
   "methodology.eta.broadcast":
     "Référence comparée : champ ETA broadcast extrait des messages ShipStaticData (saisi manuellement par l'équipage du navire — souvent imprécis et tardif).",
   "methodology.eta.metrics":
-    "Métriques : RMSE et MAE en heures, sur les voyages clos avec ETA prédit ET ETA broadcast disponibles. La baseline broadcast exclut les ETA situées à plus de 7 jours de l'arrivée réelle : ce sont des valeurs sentinelles AIS (dates par défaut, ETA jamais mises à jour, placeholders) — pas de vraies estimations — et elles fausseraient le RMSE. Modèle et broadcast sont comparés sur exactement le même ensemble de voyages. Mises à jour à chaque voyage clos.",
+    "Benchmark en reconstruction : notre prédiction et l'ETA de l'équipage sont désormais figées au même instant, puis comparées à l'arrivée réelle, navires de mer uniquement. Les anciens chiffres ont été retirés.",
   "methodology.eta.roadmap":
     "Roadmap modèle : intégration congestion, marées, météo, vitesse moyenne historique du navire spécifique.",
   "methodology.anomalies.title": "Détection d'anomalies",
@@ -490,14 +490,14 @@ const fr: PageMessages = {
   "guide.dashboard.voyages":
     "Voyages actifs — table triée par ETA prédite. La colonne « ETA broadcast » est l'heure que l'équipage a saisie ; comparer aux écarts du modèle.",
   "guide.dashboard.precision":
-    "ETA precision — RMSE de notre modèle vs RMSE de l'ETA broadcast. C'est l'indicateur principal de qualité.",
+    "ETA precision — benchmark en reconstruction, voir /precision.",
   "guide.dashboard.anomalies":
     "Anomalies — navires au mouillage anormalement long pour leur classe. Critique à surveiller pour congestion ou bizarreries opérationnelles.",
   "guide.dashboard.flow":
     "Flux 6 h — entrants / sortants / stationnaires sur les 6 dernières heures. Tendance courte.",
   "guide.precision.title": "Page ETA precision",
   "guide.precision.body":
-    "Accessible via le bouton ETA precision ou /precision. Vue publique destinée à démontrer aux prospects la qualité du modèle. Trois indicateurs clés : RMSE modèle, RMSE broadcast, écart en %. Liste des 50 derniers voyages clos avec erreur en heures (vert < 1 h, ambre < 3 h, rouge au-delà). Méthodologie en bas de page. Filtre fenêtre 7/30/90 jours.",
+    "Accessible via le bouton ETA precision ou /precision. Explique la mesure de précision des ETA et l'avancement de la collecte (benchmark en reconstruction).",
   "guide.api.title": "Intégration API",
   "guide.api.intro": "API publique sous /api/v1, authentifiée par bearer token. Spécification OpenAPI à",
   "guide.api.endpoints":
@@ -530,7 +530,7 @@ const fr: PageMessages = {
   "guide.checklist.s5":
     "Attendre 60 s + quelques minutes pour voir les voyages s'ouvrir (selon le trafic).",
   "guide.checklist.s6":
-    "La page /precision affichera des chiffres après les premiers voyages clos (ETA prédite + arrivée constatée).",
+    "La page /precision montre l'avancement de la collecte du benchmark.",
 
   // /legal
   "legal.backLink": "← retour",
@@ -823,7 +823,7 @@ const en: PageMessages = {
   "pricing.tier.free.price": "€0",
   "pricing.tier.free.period": "",
   "pricing.tier.free.features":
-    "All 51 ports accessible from day one|Live dashboard · predicted ETA · public RMSE · visual sanctions|13 chokepoints monitored|7-day voyage history|Read-only — no watchlist · no alerts · no API|Vessel records: last 30 days",
+    "All 51 ports accessible from day one|Live dashboard · predicted ETA · visual sanctions|13 chokepoints monitored|7-day voyage history|Read-only — no watchlist · no alerts · no API|Vessel records: last 30 days",
   "pricing.tier.free.cta": "Get started",
   "pricing.cycle.monthly": "Monthly",
   "pricing.cycle.yearly": "Yearly",
@@ -984,7 +984,7 @@ const en: PageMessages = {
   "welcome.step3.card1.cta": "Go to dashboard →",
   "welcome.step3.card2.title": "Measure precision",
   "welcome.step3.card2.body":
-    "The /precision page publishes the 30-day RMSE vs broadcast ETA — something no competitor does.",
+    "The /precision page explains how we measure our ETA accuracy (benchmark being rebuilt).",
   "welcome.step3.card2.cta": "See /precision →",
   "welcome.step3.card3.title": "Score a risk",
   "welcome.step3.card3.body":
@@ -1039,7 +1039,7 @@ const en: PageMessages = {
   "methodology.eta.broadcast":
     "Comparison reference: ETA broadcast field extracted from ShipStaticData messages (entered manually by the vessel's crew — often imprecise and late).",
   "methodology.eta.metrics":
-    "Metrics: RMSE and MAE in hours, computed over closed voyages with both predicted ETA AND broadcast ETA available. The broadcast baseline excludes ETAs more than 7 days from actual arrival: these are AIS sentinel values (default dates, never-updated ETAs, placeholders) — not genuine estimates — and would otherwise distort the RMSE. Model and broadcast are compared over exactly the same set of voyages. Updated on each closed voyage.",
+    "Benchmark being rebuilt: our prediction and the crew ETA are now frozen at the same moment, then compared with the actual arrival, sea-going ships only. Earlier figures have been withdrawn.",
   "methodology.eta.roadmap":
     "Model roadmap: congestion integration, tides, weather, vessel-specific historical average speed.",
   "methodology.anomalies.title": "Anomaly detection",
@@ -1213,14 +1213,14 @@ const en: PageMessages = {
   "guide.dashboard.voyages":
     "Active voyages — table sorted by predicted ETA. The \"broadcast ETA\" column is what the crew entered; compare against the model's deltas.",
   "guide.dashboard.precision":
-    "ETA precision — our model's RMSE vs the broadcast ETA's RMSE. This is the main quality indicator.",
+    "ETA precision — benchmark being rebuilt, see /precision.",
   "guide.dashboard.anomalies":
     "Anomalies — vessels at anchor abnormally long for their class. Critical to monitor for congestion or operational oddities.",
   "guide.dashboard.flow":
     "6-hour flow — inbound / outbound / stationary over the last 6 hours. Short-term trend.",
   "guide.precision.title": "ETA precision page",
   "guide.precision.body":
-    "Accessible via the ETA precision button or /precision. Public view aimed at demonstrating model quality to prospects. Three key indicators: model RMSE, broadcast RMSE, % gap. List of the 50 most recent closed voyages with error in hours (green < 1h, amber < 3h, red beyond). Methodology at the bottom. 7/30/90-day window filter.",
+    "Accessible via the ETA precision button or /precision. Explains how ETA accuracy is measured and how far the collection has got (benchmark being rebuilt).",
   "guide.api.title": "API integration",
   "guide.api.intro": "Public API at /api/v1, authenticated via bearer token. OpenAPI spec at",
   "guide.api.endpoints":
@@ -1253,7 +1253,7 @@ const en: PageMessages = {
   "guide.checklist.s5":
     "Wait 60s + a few minutes for voyages to start opening (depending on traffic).",
   "guide.checklist.s6":
-    "The /precision page will show numbers after the first closed voyages (predicted ETA + actual arrival).",
+    "The /precision page shows how far the benchmark collection has got.",
 
   // /legal
   "legal.backLink": "← back",
@@ -1599,7 +1599,7 @@ const nl: PageMessages = {
   "methodology.eta.broadcast":
     "Vergeleken referentie: ETA-broadcast veld geëxtraheerd uit ShipStaticData berichten (handmatig ingevoerd door bemanning — vaak onnauwkeurig en verlaat).",
   "methodology.eta.metrics":
-    "Metrieken: RMSE en MAE in uren, op afgesloten reizen met zowel voorspelde als broadcast ETA beschikbaar. Bijgewerkt bij elke afgesloten reis.",
+    "Benchmark wordt opnieuw opgebouwd: onze voorspelling en de ETA van de bemanning worden nu op hetzelfde moment vastgelegd en met de werkelijke aankomst vergeleken, alleen zeeschepen. Eerdere cijfers zijn ingetrokken.",
   "methodology.eta.roadmap":
     "Model-roadmap: integratie congestie, getijden, weer, historische gemiddelde snelheid van het specifieke schip.",
   "methodology.anomalies.title": "Anomalie-detectie",
@@ -1854,14 +1854,14 @@ const nl: PageMessages = {
   "guide.dashboard.voyages":
     "Actieve reizen — tabel gesorteerd op voorspelde ETA. De kolom \"ETA broadcast\" is het tijdstip dat de bemanning heeft ingevoerd; vergelijk met de afwijkingen van het model.",
   "guide.dashboard.precision":
-    "ETA precision — RMSE van ons model vs RMSE van ETA broadcast. Dit is de belangrijkste kwaliteitsindicator.",
+    "ETA precision — benchmark wordt opnieuw opgebouwd, zie /precision.",
   "guide.dashboard.anomalies":
     "Anomalieën — schepen abnormaal lang aan anker voor hun klasse. Cruciaal te bewaken voor congestie of operationele bijzonderheden.",
   "guide.dashboard.flow":
     "Flux 6 u — binnenkomenden / uitgaanden / stationair over de laatste 6 uur. Korte trend.",
   "guide.precision.title": "ETA precision pagina",
   "guide.precision.body":
-    "Toegankelijk via de ETA precision-knop of /precision. Publieke weergave bedoeld om aan prospects de kwaliteit van het model te demonstreren. Drie sleutelindicatoren: RMSE model, RMSE broadcast, afwijking in %. Lijst van 50 laatste afgesloten reizen met fout in uren (groen < 1 u, amber < 3 u, rood daarboven). Methodologie onderaan pagina. Filter op venster 7/30/90 dagen.",
+    "Toegankelijk via de ETA precision-knop of /precision. Legt uit hoe de ETA-nauwkeurigheid wordt gemeten en toont de voortgang (benchmark wordt opnieuw opgebouwd).",
   "guide.api.title": "API-integratie",
   "guide.api.intro": "Publieke API onder /api/v1, geauthenticeerd door bearer token. OpenAPI-specificatie op",
   "guide.api.endpoints":
@@ -1894,7 +1894,7 @@ const nl: PageMessages = {
   "guide.checklist.s5":
     "Wacht 60s + enkele minuten om reizen te zien openen (afhankelijk van het verkeer).",
   "guide.checklist.s6":
-    "De /precision pagina toont cijfers nadat de eerste reizen zijn afgesloten (voorspelde ETA + werkelijke aankomst).",
+    "De /precision pagina toont de voortgang van de benchmarkverzameling.",
 };
 
 const de: PageMessages = {
@@ -2040,7 +2040,7 @@ const de: PageMessages = {
   "methodology.eta.broadcast":
     "Vergleichsreferenz: ETA-Broadcast-Feld aus ShipStaticData-Nachrichten (manuell von der Schiffsbesatzung eingegeben — oft ungenau und verspätet).",
   "methodology.eta.metrics":
-    "Metriken: RMSE und MAE in Stunden, auf abgeschlossenen Reisen mit verfügbaren prognostizierten UND Broadcast-ETAs. Bei jeder abgeschlossenen Reise aktualisiert.",
+    "Benchmark wird neu aufgebaut: Unsere Prognose und die ETA der Besatzung werden nun zum selben Zeitpunkt festgehalten und mit der tatsächlichen Ankunft verglichen, nur Seeschiffe. Frühere Zahlen wurden zurückgezogen.",
   "methodology.eta.roadmap":
     "Modell-Roadmap: Integration Stau, Gezeiten, Wetter, historische durchschnittliche Geschwindigkeit des spezifischen Schiffs.",
   "methodology.anomalies.title": "Anomalieerkennung",
@@ -2295,14 +2295,14 @@ const de: PageMessages = {
   "guide.dashboard.voyages":
     "Aktive Reisen — Tabelle sortiert nach prognostizierter ETA. Die Spalte „ETA Broadcast\" ist die Zeit, die die Besatzung eingegeben hat; mit den Modellabweichungen vergleichen.",
   "guide.dashboard.precision":
-    "ETA Precision — RMSE unseres Modells vs. RMSE der ETA Broadcast. Dies ist der Hauptqualitätsindikator.",
+    "ETA Precision — Benchmark wird neu aufgebaut, siehe /precision.",
   "guide.dashboard.anomalies":
     "Anomalien — Schiffe abnormal lange am Anker für ihre Klasse. Kritisch zu überwachen für Stau oder operative Auffälligkeiten.",
   "guide.dashboard.flow":
     "Flow 6h — Eingehende / Ausgehende / Stationär über die letzten 6 Stunden. Kurzer Trend.",
   "guide.precision.title": "ETA Precision Seite",
   "guide.precision.body":
-    "Zugänglich über den ETA Precision-Button oder /precision. Öffentliche Ansicht zur Demonstration der Modellqualität gegenüber Prospects. Drei Schlüsselindikatoren: RMSE Modell, RMSE Broadcast, Abweichung in %. Liste der 50 letzten abgeschlossenen Reisen mit Fehler in Stunden (grün < 1h, bernstein < 3h, rot darüber). Methodik unten auf der Seite. Filter Fenster 7/30/90 Tage.",
+    "Zugänglich über den ETA Precision-Button oder /precision. Erklärt die Messung der ETA-Genauigkeit und den Stand der Erhebung (Benchmark wird neu aufgebaut).",
   "guide.api.title": "API-Integration",
   "guide.api.intro": "Öffentliche API unter /api/v1, authentifiziert per Bearer Token. OpenAPI-Spezifikation auf",
   "guide.api.endpoints":
@@ -2335,7 +2335,7 @@ const de: PageMessages = {
   "guide.checklist.s5":
     "Warten Sie 60s + einige Minuten, um Reisen zu sehen (je nach Verkehr).",
   "guide.checklist.s6":
-    "Die /precision Seite zeigt Zahlen nach den ersten abgeschlossenen Reisen (prognostizierte ETA + festgestellte Ankunft).",
+    "Die /precision Seite zeigt den Stand der Benchmark-Erhebung.",
 };
 
 const es: PageMessages = {
@@ -2481,7 +2481,7 @@ const es: PageMessages = {
   "methodology.eta.broadcast":
     "Referencia comparada: campo ETA broadcast extraído de los mensajes ShipStaticData (introducido manualmente por la tripulación — frecuentemente impreciso y tardío).",
   "methodology.eta.metrics":
-    "Métricas: RMSE y MAE en horas, sobre viajes cerrados con ETA prevista Y broadcast disponibles. Actualizado en cada viaje cerrado.",
+    "Benchmark en reconstrucción: nuestra predicción y la ETA de la tripulación se fijan ahora en el mismo instante y se comparan con la llegada real, solo buques de mar. Las cifras anteriores se han retirado.",
   "methodology.eta.roadmap":
     "Roadmap del modelo: integración congestión, mareas, meteorología, velocidad media histórica del buque específico.",
   "methodology.anomalies.title": "Detección de anomalías",
@@ -2736,14 +2736,14 @@ const es: PageMessages = {
   "guide.dashboard.voyages":
     "Viajes activos — tabla ordenada por ETA prevista. La columna \"ETA broadcast\" es la hora que la tripulación introdujo; comparar con las desviaciones del modelo.",
   "guide.dashboard.precision":
-    "ETA precision — RMSE de nuestro modelo vs RMSE de la ETA broadcast. Es el indicador principal de calidad.",
+    "ETA precision — benchmark en reconstrucción, ver /precision.",
   "guide.dashboard.anomalies":
     "Anomalías — buques en fondeo anormalmente prolongado para su clase. Crítico vigilar para congestión o particularidades operativas.",
   "guide.dashboard.flow":
     "Flujo 6 h — entrantes / salientes / estacionarios sobre las últimas 6 horas. Tendencia corta.",
   "guide.precision.title": "Página ETA precision",
   "guide.precision.body":
-    "Accesible vía el botón ETA precision o /precision. Vista pública destinada a demostrar a los prospects la calidad del modelo. Tres indicadores clave: RMSE modelo, RMSE broadcast, desviación en %. Lista de los 50 últimos viajes cerrados con error en horas (verde < 1 h, ámbar < 3 h, rojo más allá). Metodología al pie de página. Filtro ventana 7/30/90 días.",
+    "Accesible vía el botón ETA precision o /precision. Explica cómo se mide la precisión de las ETA y el avance de la recopilación (benchmark en reconstrucción).",
   "guide.api.title": "Integración API",
   "guide.api.intro": "API pública bajo /api/v1, autenticada por bearer token. Especificación OpenAPI en",
   "guide.api.endpoints":
@@ -2776,7 +2776,7 @@ const es: PageMessages = {
   "guide.checklist.s5":
     "Esperar 60 s + algunos minutos para ver los viajes abrirse (según el tráfico).",
   "guide.checklist.s6":
-    "La página /precision mostrará cifras tras los primeros viajes cerrados (ETA prevista + llegada constatada).",
+    "La página /precision muestra el avance de la recopilación del benchmark.",
 };
 
 const ar: PageMessages = {
@@ -2922,7 +2922,7 @@ const ar: PageMessages = {
   "methodology.eta.broadcast":
     "المرجع المقارَن: حقل ETA broadcast المستخرج من رسائل ShipStaticData (يُدخَل يدوياً من قبل طاقم السفينة — غالباً غير دقيق ومتأخر).",
   "methodology.eta.metrics":
-    "المقاييس: RMSE وMAE بالساعات، على الرحلات المغلقة التي تتوفر فيها ETA متوقعة وbroadcast. تُحدَّث عند كل رحلة مغلقة.",
+    "يُعاد بناء المقياس المرجعي: يُثبَّت توقعنا وETA الطاقم في اللحظة نفسها ثم يُقارنان بالوصول الفعلي، للسفن البحرية فقط. تم سحب الأرقام السابقة.",
   "methodology.eta.roadmap":
     "خارطة طريق النموذج: دمج الازدحام، المد والجزر، الطقس، متوسط السرعة التاريخية للسفينة المحددة.",
   "methodology.anomalies.title": "اكتشاف الشذوذ",
@@ -3155,7 +3155,7 @@ const zh: PageMessages = {
   "methodology.eta.broadcast":
     "比较参考：从 ShipStaticData 消息中提取的 ETA broadcast 字段（由船员手动输入 — 通常不准确且滞后）。",
   "methodology.eta.metrics":
-    "指标：以小时为单位的 RMSE 和 MAE，针对同时具有预测 ETA 和 broadcast ETA 的已关闭航次。每个已关闭航次更新。",
+    "基准正在重建：我们的预测与船员 ETA 现在在同一时刻固定，再与实际到港时间比较，仅限海船。此前的数字已撤回。",
   "methodology.eta.roadmap":
     "模型路线图：集成拥堵、潮汐、天气、特定船舶的历史平均速度。",
   "methodology.anomalies.title": "异常检测",
@@ -3389,7 +3389,7 @@ const ja: PageMessages = {
   "methodology.eta.broadcast":
     "比較参照：ShipStaticData メッセージから抽出された ETA broadcast フィールド（船員が手動入力 — しばしば不正確で遅延）。",
   "methodology.eta.metrics":
-    "メトリクス：時間単位の RMSE と MAE、予測 ETA と broadcast ETA の両方が利用可能なクローズ済み航海について。クローズ済み航海ごとに更新。",
+    "ベンチマークを再構築中：当社の予測と乗組員の ETA を同じ時点で固定し、実際の到着と比較します（外航船のみ）。以前の数値は撤回しました。",
   "methodology.eta.roadmap":
     "モデルロードマップ：混雑、潮汐、天候、特定船舶の履歴平均速度の統合。",
   "methodology.anomalies.title": "異常検出",

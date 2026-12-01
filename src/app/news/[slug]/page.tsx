@@ -89,6 +89,11 @@ export default async function BriefPage({
             {b.title}
           </h1>
           <p className="mt-3 text-lg text-slate-300">{b.dek}</p>
+          {b.correction ? (
+            <p className="mt-4 rounded border border-amber-600/50 bg-amber-500/10 p-4 text-sm text-amber-100">
+              {b.correction}
+            </p>
+          ) : null}
         </div>
 
         {b.event && b.event.length > 0 ? (
@@ -151,7 +156,7 @@ export default async function BriefPage({
           </section>
         ) : null}
 
-        {/* Punchline — copy-paste for LinkedIn */}
+        {b.correction ? null : (
         <section className="rounded-2xl border border-sky-700/40 bg-gradient-to-br from-sky-500/10 to-slate-900/40 p-5">
           <div className="mb-2 flex items-center justify-between gap-3">
             <h2 className="text-xs font-semibold uppercase tracking-widest text-sky-300">
@@ -161,6 +166,7 @@ export default async function BriefPage({
           </div>
           <p className="text-slate-100">{b.punchline}</p>
         </section>
+        )}
 
         {b.disclaimer ? (
           <p className="border-t border-slate-800 pt-4 text-xs text-slate-500">

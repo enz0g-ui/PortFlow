@@ -236,7 +236,7 @@ export default function StatusPage() {
                 ],
               ]}
             />
-            {accuracy && accuracy.sampleCount > 0 ? (
+            {accuracy && accuracy.rmseHours != null ? (
               <ServiceCard
                 title={tp("status.accuracy.title")}
                 state={accuracyBeats ? "ok" : "warn"}
