@@ -318,7 +318,7 @@ const fr: PageMessages = {
   "methodology.eta.metrics":
     "Benchmark en reconstruction : notre prédiction et l'ETA de l'équipage sont désormais figées au même instant, puis comparées à l'arrivée réelle, navires de mer uniquement. Les anciens chiffres ont été retirés.",
   "methodology.eta.roadmap":
-    "Roadmap modèle : intégration congestion, marées, météo, vitesse moyenne historique du navire spécifique.",
+    "Roadmap modèle : intégration congestion, marées, vitesse moyenne historique du navire spécifique.",
   "methodology.anomalies.title": "Détection d'anomalies",
   "methodology.anomalies.intro":
     "v1 : seuils absolus de dwell au mouillage, ajustés par classe de cargaison.",
@@ -517,7 +517,7 @@ const fr: PageMessages = {
   "guide.limits.grace":
     "Au démarrage du worker, une grace period de 60 s évite de compter les navires déjà présents comme « entrants ». Les KPIs entrants/h se calibrent ensuite naturellement.",
   "guide.limits.eta":
-    "Modèle ETA v2 (distance/SOG + correction saisonnière + congestion + météo). Bat l'ETA broadcast quand les voyages sont > 6 h ; moins d'avance sur les voyages courts.",
+    "L'ETA est une estimation calculée à partir de la distance et de la vitesse. Sa précision est en cours de mesure : aucun chiffre n'est publié pour l'instant.",
   "guide.limits.sanctions":
     "Filtrage sanctions multi-régime intégré (UKSL + OFAC + UN-SC + EU) — voir page méthodologie. Le client peut aussi superposer ses propres listes via l'API.",
   "guide.checklist.title": "Checklist de déploiement",
@@ -541,7 +541,7 @@ const fr: PageMessages = {
   "legal.maritime.title": "Avis maritime",
   "legal.maritime.notForNav": "Not for navigation.",
   "legal.maritime.body":
-    "Les positions, ETA, anomalies et indicateurs publiés par Port Flow sont dérivés de signaux AIS publics et de données météo et imagerie satellite. Ils peuvent contenir des erreurs, des retards et des omissions. Cette plateforme ne remplace en aucun cas un système de navigation certifié, ni une cellule opérationnelle de pilotage. L'usage à des fins de sécurité maritime, de pilotage ou de décision opérationnelle critique est explicitement exclu.",
+    "Les positions, ETA, anomalies et indicateurs publiés par Port Flow sont dérivés de signaux AIS publics et de données d'imagerie satellite. Ils peuvent contenir des erreurs, des retards et des omissions. Cette plateforme ne remplace en aucun cas un système de navigation certifié, ni une cellule opérationnelle de pilotage. L'usage à des fins de sécurité maritime, de pilotage ou de décision opérationnelle critique est explicitement exclu.",
   "legal.tos.title": "Conditions d'utilisation",
   "legal.tos.b1":
     "Plateforme fournie « en l'état », sans garantie de disponibilité, d'exactitude ou d'adéquation à un usage particulier.",
@@ -1041,7 +1041,7 @@ const en: PageMessages = {
   "methodology.eta.metrics":
     "Benchmark being rebuilt: our prediction and the crew ETA are now frozen at the same moment, then compared with the actual arrival, sea-going ships only. Earlier figures have been withdrawn.",
   "methodology.eta.roadmap":
-    "Model roadmap: congestion integration, tides, weather, vessel-specific historical average speed.",
+    "Model roadmap: congestion integration, tides, vessel-specific historical average speed.",
   "methodology.anomalies.title": "Anomaly detection",
   "methodology.anomalies.intro":
     "v1: absolute dwell-at-anchor thresholds, tuned by cargo class.",
@@ -1240,7 +1240,7 @@ const en: PageMessages = {
   "guide.limits.grace":
     "On worker startup, a 60-second grace period prevents already-present vessels from counting as \"inbound\". Inbound/h KPIs naturally calibrate afterwards.",
   "guide.limits.eta":
-    "ETA model v2 (distance/SOG + seasonal correction + congestion + weather). Beats the broadcast ETA on voyages > 6h; less of an edge on short voyages.",
+    "The ETA is an estimate computed from distance and speed. Its accuracy is being measured: no figure is published for now.",
   "guide.limits.sanctions":
     "Multi-regime sanctions screening built in (UKSL + OFAC + UN-SC + EU) — see methodology page. Customers can also layer their own lists via the API.",
   "guide.checklist.title": "Deployment checklist",
@@ -1264,7 +1264,7 @@ const en: PageMessages = {
   "legal.maritime.title": "Maritime notice",
   "legal.maritime.notForNav": "Not for navigation.",
   "legal.maritime.body":
-    "The positions, ETAs, anomalies and indicators published by Port Flow are derived from public AIS signals and from weather and satellite imagery data. They may contain errors, delays and omissions. This platform does not replace any certified navigation system or operational pilot station. Use for maritime safety, pilotage or critical operational decisions is explicitly excluded.",
+    "The positions, ETAs, anomalies and indicators published by Port Flow are derived from public AIS signals and from satellite imagery data. They may contain errors, delays and omissions. This platform does not replace any certified navigation system or operational pilot station. Use for maritime safety, pilotage or critical operational decisions is explicitly excluded.",
   "legal.tos.title": "Terms of use",
   "legal.tos.b1":
     "Platform provided \"as is\", without warranty of availability, accuracy or fitness for any particular purpose.",
@@ -1601,7 +1601,7 @@ const nl: PageMessages = {
   "methodology.eta.metrics":
     "Benchmark wordt opnieuw opgebouwd: onze voorspelling en de ETA van de bemanning worden nu op hetzelfde moment vastgelegd en met de werkelijke aankomst vergeleken, alleen zeeschepen. Eerdere cijfers zijn ingetrokken.",
   "methodology.eta.roadmap":
-    "Model-roadmap: integratie congestie, getijden, weer, historische gemiddelde snelheid van het specifieke schip.",
+    "Model-roadmap: integratie congestie, getijden, historische gemiddelde snelheid van het specifieke schip.",
   "methodology.anomalies.title": "Anomalie-detectie",
   "methodology.anomalies.intro":
     "v1: absolute drempels van dwell op anker, aangepast per cargo-klasse.",
@@ -1698,7 +1698,7 @@ const nl: PageMessages = {
   "legal.maritime.title": "Maritieme kennisgeving",
   "legal.maritime.notForNav": "Not for navigation.",
   "legal.maritime.body":
-    "Posities, ETA's, anomalieën en indicatoren gepubliceerd door Port Flow zijn afgeleid van publieke AIS-signalen, weerdata en satellietbeelden. Ze kunnen fouten, vertragingen en omissies bevatten. Dit platform vervangt op geen enkele wijze een gecertificeerd navigatiesysteem of een operationele loodsdienst. Gebruik voor maritieme veiligheid, loodsen of kritieke operationele besluiten is uitdrukkelijk uitgesloten.",
+    "Posities, ETA's, anomalieën en indicatoren gepubliceerd door Port Flow zijn afgeleid van publieke AIS-signalen en satellietbeelden. Ze kunnen fouten, vertragingen en omissies bevatten. Dit platform vervangt op geen enkele wijze een gecertificeerd navigatiesysteem of een operationele loodsdienst. Gebruik voor maritieme veiligheid, loodsen of kritieke operationele besluiten is uitdrukkelijk uitgesloten.",
   "legal.tos.title": "Gebruiksvoorwaarden",
   "legal.tos.b1":
     "Platform geleverd \"as is\", zonder garantie van beschikbaarheid, juistheid of geschiktheid voor een bepaald doel.",
@@ -1881,7 +1881,7 @@ const nl: PageMessages = {
   "guide.limits.grace":
     "Bij worker-start voorkomt een 60s grace-periode dat reeds aanwezige schepen als \"binnenkomenden\" worden geteld. KPIs binnenkomenden/u kalibreren zich daarna natuurlijk.",
   "guide.limits.eta":
-    "ETA-model v2 (afstand/SOG + seizoenscorrectie + congestie + weer). Verslaat de broadcast-ETA op reizen > 6 u; minder voorsprong op korte reizen.",
+    "De ETA is een schatting op basis van afstand en snelheid. De nauwkeurigheid wordt gemeten: voorlopig publiceren we geen cijfer.",
   "guide.limits.sanctions":
     "Multi-regime sanctie-screening ingebouwd (UKSL + OFAC + UN-SC + EU) — zie methodologiepagina. Klanten kunnen ook eigen lijsten via de API leggen.",
   "guide.checklist.title": "Deployment-checklist",
@@ -2042,7 +2042,7 @@ const de: PageMessages = {
   "methodology.eta.metrics":
     "Benchmark wird neu aufgebaut: Unsere Prognose und die ETA der Besatzung werden nun zum selben Zeitpunkt festgehalten und mit der tatsächlichen Ankunft verglichen, nur Seeschiffe. Frühere Zahlen wurden zurückgezogen.",
   "methodology.eta.roadmap":
-    "Modell-Roadmap: Integration Stau, Gezeiten, Wetter, historische durchschnittliche Geschwindigkeit des spezifischen Schiffs.",
+    "Modell-Roadmap: Integration Stau, Gezeiten, historische durchschnittliche Geschwindigkeit des spezifischen Schiffs.",
   "methodology.anomalies.title": "Anomalieerkennung",
   "methodology.anomalies.intro":
     "v1: absolute Schwellenwerte für Dwell beim Ankern, angepasst nach Frachtklasse.",
@@ -2139,7 +2139,7 @@ const de: PageMessages = {
   "legal.maritime.title": "Maritimer Hinweis",
   "legal.maritime.notForNav": "Not for navigation.",
   "legal.maritime.body":
-    "Positionen, ETAs, Anomalien und Indikatoren, die von Port Flow veröffentlicht werden, sind aus öffentlichen AIS-Signalen, Wetterdaten und Satellitenbildern abgeleitet. Sie können Fehler, Verzögerungen und Auslassungen enthalten. Diese Plattform ersetzt in keiner Weise ein zertifiziertes Navigationssystem oder eine operative Lotsenstelle. Die Verwendung für maritime Sicherheit, Lotsenwesen oder kritische operative Entscheidungen ist ausdrücklich ausgeschlossen.",
+    "Positionen, ETAs, Anomalien und Indikatoren, die von Port Flow veröffentlicht werden, sind aus öffentlichen AIS-Signalen und Satellitenbildern abgeleitet. Sie können Fehler, Verzögerungen und Auslassungen enthalten. Diese Plattform ersetzt in keiner Weise ein zertifiziertes Navigationssystem oder eine operative Lotsenstelle. Die Verwendung für maritime Sicherheit, Lotsenwesen oder kritische operative Entscheidungen ist ausdrücklich ausgeschlossen.",
   "legal.tos.title": "Nutzungsbedingungen",
   "legal.tos.b1":
     "Plattform „as is\" bereitgestellt, ohne Garantie für Verfügbarkeit, Genauigkeit oder Eignung für einen bestimmten Zweck.",
@@ -2322,7 +2322,7 @@ const de: PageMessages = {
   "guide.limits.grace":
     "Beim Worker-Start verhindert eine 60s Karenzzeit, dass bereits anwesende Schiffe als „Eingehende\" gezählt werden. KPIs Eingehende/h kalibrieren sich danach natürlich.",
   "guide.limits.eta":
-    "ETA-Modell v2 (Distanz/SOG + Saisonkorrektur + Stau + Wetter). Schlägt die Broadcast-ETA bei Reisen > 6h; weniger Vorsprung bei kurzen Reisen.",
+    "Die ETA ist eine Schätzung aus Distanz und Geschwindigkeit. Ihre Genauigkeit wird derzeit gemessen: vorerst veröffentlichen wir keinen Wert.",
   "guide.limits.sanctions":
     "Multi-Regime Sanktions-Screening eingebaut (UKSL + OFAC + UN-SC + EU) — siehe Methodik-Seite. Kunden können auch eigene Listen via API überlagern.",
   "guide.checklist.title": "Deployment-Checklist",
@@ -2483,7 +2483,7 @@ const es: PageMessages = {
   "methodology.eta.metrics":
     "Benchmark en reconstrucción: nuestra predicción y la ETA de la tripulación se fijan ahora en el mismo instante y se comparan con la llegada real, solo buques de mar. Las cifras anteriores se han retirado.",
   "methodology.eta.roadmap":
-    "Roadmap del modelo: integración congestión, mareas, meteorología, velocidad media histórica del buque específico.",
+    "Roadmap del modelo: integración congestión, mareas, velocidad media histórica del buque específico.",
   "methodology.anomalies.title": "Detección de anomalías",
   "methodology.anomalies.intro":
     "v1: umbrales absolutos de dwell en fondeo, ajustados por clase de carga.",
@@ -2580,7 +2580,7 @@ const es: PageMessages = {
   "legal.maritime.title": "Aviso marítimo",
   "legal.maritime.notForNav": "Not for navigation.",
   "legal.maritime.body":
-    "Las posiciones, ETAs, anomalías e indicadores publicados por Port Flow se derivan de señales AIS públicas, datos meteorológicos e imágenes satelitales. Pueden contener errores, retrasos y omisiones. Esta plataforma no sustituye en ningún caso un sistema de navegación certificado ni una célula operativa de pilotaje. El uso para seguridad marítima, pilotaje o decisiones operativas críticas queda explícitamente excluido.",
+    "Las posiciones, ETAs, anomalías e indicadores publicados por Port Flow se derivan de señales AIS públicas e imágenes satelitales. Pueden contener errores, retrasos y omisiones. Esta plataforma no sustituye en ningún caso un sistema de navegación certificado ni una célula operativa de pilotaje. El uso para seguridad marítima, pilotaje o decisiones operativas críticas queda explícitamente excluido.",
   "legal.tos.title": "Condiciones de uso",
   "legal.tos.b1":
     "Plataforma proporcionada \"tal cual\", sin garantía de disponibilidad, exactitud o idoneidad para un propósito particular.",
@@ -2763,7 +2763,7 @@ const es: PageMessages = {
   "guide.limits.grace":
     "Al inicio del worker, un periodo de gracia de 60 s evita contar los buques ya presentes como \"entrantes\". Los KPIs entrantes/h se calibran después naturalmente.",
   "guide.limits.eta":
-    "Modelo ETA v2 (distancia/SOG + corrección estacional + congestión + meteorología). Bate la ETA broadcast en viajes > 6 h; menos ventaja en viajes cortos.",
+    "La ETA es una estimación calculada a partir de la distancia y la velocidad. Su precisión se está midiendo: por ahora no publicamos ninguna cifra.",
   "guide.limits.sanctions":
     "Filtrado de sanciones multi-régimen integrado (UKSL + OFAC + UN-SC + EU) — ver página metodología. El cliente puede también superponer sus propias listas vía API.",
   "guide.checklist.title": "Checklist de despliegue",
@@ -2924,7 +2924,7 @@ const ar: PageMessages = {
   "methodology.eta.metrics":
     "يُعاد بناء المقياس المرجعي: يُثبَّت توقعنا وETA الطاقم في اللحظة نفسها ثم يُقارنان بالوصول الفعلي، للسفن البحرية فقط. تم سحب الأرقام السابقة.",
   "methodology.eta.roadmap":
-    "خارطة طريق النموذج: دمج الازدحام، المد والجزر، الطقس، متوسط السرعة التاريخية للسفينة المحددة.",
+    "خارطة طريق النموذج: دمج الازدحام، المد والجزر، متوسط السرعة التاريخية للسفينة المحددة.",
   "methodology.anomalies.title": "اكتشاف الشذوذ",
   "methodology.anomalies.intro":
     "v1: عتبات مطلقة لـdwell عند الرسو، معدّلة حسب فئة الحمولة.",
@@ -3157,7 +3157,7 @@ const zh: PageMessages = {
   "methodology.eta.metrics":
     "基准正在重建：我们的预测与船员 ETA 现在在同一时刻固定，再与实际到港时间比较，仅限海船。此前的数字已撤回。",
   "methodology.eta.roadmap":
-    "模型路线图：集成拥堵、潮汐、天气、特定船舶的历史平均速度。",
+    "模型路线图：集成拥堵、潮汐、特定船舶的历史平均速度。",
   "methodology.anomalies.title": "异常检测",
   "methodology.anomalies.intro":
     "v1：锚泊停留的绝对阈值，按货物类别调整。",

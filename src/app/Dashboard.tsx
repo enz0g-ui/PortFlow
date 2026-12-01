@@ -81,7 +81,6 @@ const EncountersLoiteringPanel = dynamic(
 );
 import { CongestionGauge } from "./components/CongestionGauge";
 import { ContextPanel } from "./components/WorkspacePanels";
-import { WeatherWidget } from "./components/WeatherWidget";
 import { VesselDetailPanel } from "./components/VesselDetailPanel";
 import { PortSelector, type PortInfo } from "./components/PortSelector";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
@@ -150,18 +149,6 @@ interface AnomaliesResp {
     detail: string;
     metricHours: number;
   }>;
-}
-
-interface WeatherResp {
-  temperature: number;
-  windSpeed: number;
-  windGust: number;
-  windDirection: number;
-  precipitation: number;
-  cloudCover: number;
-  waveHeight: number | null;
-  waveDirection: number | null;
-  fetchedAt: number;
 }
 
 interface VesselDetailResp {
@@ -948,7 +935,6 @@ export default function Dashboard({
     `/api/anomalies${q}`,
     30_000,
   );
-  const weatherResp = usePolling<WeatherResp>(`/api/weather${q}`, 5 * 60_000);
   const sarResp = usePolling<SarDetectionsResp>(
     `/api/sar-detections${q}&days=14`,
     5 * 60_000,
@@ -1818,17 +1804,6 @@ export default function Dashboard({
         )}
         </div>
         ) : null}
-        {/* Bandeau météo (handoff §5.9) : au bas du panneau globe, sous la carte
-            (flex-column). Solide, ne couvre ni la légende ni les contrôles. */}
-        {showMap ? (
-          <div className="hidden flex-none overflow-hidden rounded-b-lg lg:block">
-            <WeatherWidget
-              data={weatherResp ?? null}
-              variant="strip"
-              channelSpeed={k?.avgSpeedChannel ?? null}
-            />
-          </div>
-        ) : null}
       </section>
 
       {/* Colonne décision (handoff §6) : jauge congestion + précision ETA +
@@ -1970,8 +1945,7 @@ export default function Dashboard({
         </div>
       ) : null}
 
-      {/* La météo a migré en bandeau au bas du panneau globe (handoff §5.9).
-          Congestion + Précision ETA sont dans la colonne décision (§6). */}
+      {/* Congestion + Précision ETA sont dans la colonne décision (§6). */}
 
       {/* Ligne analytique (handoff §7) : Flux (1.55fr) · Mix flotte · Cargaisons.
           items-stretch : les 3 cartes alignent leur bord inférieur. */}

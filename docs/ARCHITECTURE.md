@@ -33,7 +33,7 @@ High-level map of what runs where. Read this first when onboarding.
                 │                                 │
         Clerk (auth.clerk.com)         Stripe (api.stripe.com)
         AISStream (websocket)          UKSL / OFAC / UN / EU (24h pull)
-        Copernicus Data Space          Open-Meteo (weather)
+        Copernicus Data Space
 ```
 
 ## Key design decisions
@@ -69,7 +69,6 @@ Browser → /api/ports             (port list + bbox)
        → /api/kpis?port=X        (KPI snapshot, 5s)
        → /api/voyages/active     (open voyages with ETA, 10s)
        → /api/anomalies          (active anomalies, 30s)
-       → /api/weather            (Open-Meteo proxy, 5min)
        → /api/sar-detections     (Sentinel-1 cache, 5min)
        → /api/user/watchlist/*   (port + vessel bookmarks, once)
 ```
@@ -93,7 +92,7 @@ Gates check at API boundary (e.g. `/api/user/integrations` POST returns 403 if
 - **DB lock contention:** Avoid by using prepared statements + WAL mode (set on
   open in `db.ts`).
 - **AIS worker disconnect:** auto-reconnect with backoff in `ais-worker.ts`.
-- **Provider API down (Open-Meteo, Stripe, etc.):** caller catches + returns
+- **Provider API down (Stripe, etc.):** caller catches + returns
   cached/empty data. Never propagate to crash the request.
 - **PM2 max_memory_restart:** 1 GB triggers restart. Restart counter visible
   in `pm2 list` ↺ column.

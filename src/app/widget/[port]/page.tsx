@@ -2,7 +2,6 @@
 
 import { use, useEffect, useState } from "react";
 import { CongestionGauge } from "../../components/CongestionGauge";
-import { WeatherWidget } from "../../components/WeatherWidget";
 
 interface KpiResp {
   snapshot: {
@@ -14,18 +13,6 @@ interface KpiResp {
   };
 }
 
-interface WeatherResp {
-  temperature: number;
-  windSpeed: number;
-  windGust: number;
-  windDirection: number;
-  precipitation: number;
-  cloudCover: number;
-  waveHeight: number | null;
-  waveDirection: number | null;
-  fetchedAt: number;
-}
-
 export default function WidgetPage({
   params,
 }: {
@@ -33,19 +20,14 @@ export default function WidgetPage({
 }) {
   const { port } = use(params);
   const [kpi, setKpi] = useState<KpiResp | null>(null);
-  const [weather, setWeather] = useState<WeatherResp | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
       try {
-        const [kr, wr] = await Promise.all([
-          fetch(`/api/kpis?port=${port}`, { cache: "no-store" }),
-          fetch(`/api/weather?port=${port}`, { cache: "no-store" }),
-        ]);
+        const kr = await fetch(`/api/kpis?port=${port}`, { cache: "no-store" });
         if (cancelled) return;
         if (kr.ok) setKpi(await kr.json());
-        if (wr.ok) setWeather(await wr.json());
       } catch {
         /* keep last */
       }
@@ -76,7 +58,6 @@ export default function WidgetPage({
           anchored={kpi?.snapshot.anchored ?? 0}
           total={kpi?.snapshot.totalVessels ?? 0}
         />
-        <WeatherWidget data={weather} />
       </div>
       <div className="mt-2 text-center text-[9px] text-slate-600">
         Powered by{" "}

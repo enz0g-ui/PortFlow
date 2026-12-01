@@ -221,7 +221,7 @@ export default function LegalPage() {
         <p className="text-sm text-slate-400">{tp("legal.citation.body")}</p>
         <pre className="mt-2 overflow-x-auto rounded bg-slate-950 p-3 text-xs text-slate-300">
 {`Port Flow — Multi-port AIS dashboard with predicted ETA.
-Data sources: aisstream.io (terrestrial AIS), Open-Meteo (weather),
+Data sources: aisstream.io (terrestrial AIS),
 Copernicus Sentinel-1 (SAR imagery), EOG/Colorado School of Mines
 (VIIRS Boat Detection, when active). Tile providers: CARTO + OpenStreetMap.`}
         </pre>

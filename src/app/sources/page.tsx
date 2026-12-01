@@ -439,10 +439,6 @@ export default function SourcesPage() {
                 <strong className="text-slate-200">Copernicus Sentinel-1</strong>{" "}
                 — imagerie SAR satellite, gratuit avec compte (ESA).
               </li>
-              <li>
-                <strong className="text-slate-200">Open-Meteo Marine</strong>{" "}
-                — vagues, vent, courants. CC-BY-4.0, sans clé.
-              </li>
             </ul>
           </div>
 
@@ -490,7 +486,7 @@ export default function SourcesPage() {
                   ETA v2 corrigée par saisonnalité
                 </strong>{" "}
                 — médiane (port × jour × heure × cargo) + pénalité congestion
-                live + attribution météo
+                live
               </li>
             </ul>
             <p className="mt-2 text-[11px] italic text-slate-500">

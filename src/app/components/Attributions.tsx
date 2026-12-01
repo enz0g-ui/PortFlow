@@ -15,16 +15,7 @@ export function Attributions({ compact = false }: { compact?: boolean }) {
         >
           aisstream.io
         </a>{" "}
-        · Météo{" "}
-        <a
-          className="hover:text-slate-300"
-          href="https://open-meteo.com"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Open-Meteo
-        </a>{" "}
-        (CC-BY 4.0) · Imagerie Copernicus Sentinel-1 · Cartes ©{" "}
+        · Imagerie Copernicus Sentinel-1 · Cartes ©{" "}
         <a
           className="hover:text-slate-300"
           href="https://openfreemap.org"
@@ -69,18 +60,6 @@ export function Attributions({ compact = false }: { compact?: boolean }) {
           </a>{" "}
           — flux communautaire AIS (terms of use libres pour usage technique
           dérivé).
-        </li>
-        <li>
-          <strong>Météo</strong> :{" "}
-          <a
-            className="text-sky-400 hover:underline"
-            href="https://open-meteo.com"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Open-Meteo
-          </a>{" "}
-          — données sous licence CC-BY 4.0. Source citée à chaque affichage.
         </li>
         <li>
           <strong>Imagerie radar</strong> : « Contains modified Copernicus
