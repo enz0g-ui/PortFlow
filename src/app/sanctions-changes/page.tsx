@@ -51,7 +51,7 @@ function ChangeRow({ c }: { c: SanctionsChange }) {
   return (
     <div className="grid grid-cols-1 gap-x-4 gap-y-1 px-4 py-3 text-sm sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.5fr)]">
       <div>
-        <span className="font-medium text-slate-100">{c.shipName ?? "Unnamed in the list"}</span>
+        <span className="font-medium text-slate-100">{c.shipName ?? "Name not given"}</span>
         <div className="text-xs text-slate-500">
           {c.imo ? (
             <Link

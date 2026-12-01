@@ -111,6 +111,16 @@ function toChanges(rows: Row[]): SanctionsChange[] {
     `SELECT DISTINCT source s FROM sanctioned_vessels
      WHERE imo = ? AND source <> ? AND delisted_at IS NULL ORDER BY source`,
   );
+  const otherName = db().raw.prepare(
+    `SELECT ship_name n FROM sanctioned_vessels
+     WHERE imo = ? AND ship_name IS NOT NULL AND ship_name NOT GLOB 'IMO*[0-9]*' LIMIT 1`,
+  );
+  // La liste britannique met parfois « IMO 1234567 » à la place du nom.
+  const realName = (r: Row): string | null => {
+    if (r.ship_name && !/^IMO\s*\d{7}$/i.test(r.ship_name.trim())) return r.ship_name;
+    if (!r.imo) return r.ship_name;
+    return (otherName.get(r.imo) as { n: string } | undefined)?.n ?? null;
+  };
   return rows.map((r) => ({
     id: r.id,
     source: r.source,
@@ -119,7 +129,7 @@ function toChanges(rows: Row[]): SanctionsChange[] {
     before: r.before,
     after: r.after,
     at: r.at,
-    shipName: r.ship_name,
+    shipName: realName(r),
     imo: r.imo,
     flag: r.flag,
     regime: r.regime,
