@@ -348,62 +348,112 @@ const POSITIONS_RETENTION_DAYS = 7;
 // navires que les clients suivent.
 const WATCHLIST_RETENTION_DAYS = 180;
 
-export async function pruneOldPositions(now = Date.now()): Promise<number> {
+// Purge à temps borné. Historique : un DELETE unique gelait le serveur 70 à
+// 106 s ; les lots fixes de 5 000 le gelaient encore 1 à 5 s à chaque lot, et
+// relisaient à chaque passage toutes les lignes watchlist conservées.
+//  - chaque tranche vise ~40 ms de travail (taille adaptée en continu), puis
+//    rend la main trois fois plus longtemps ;
+//  - un plancher persistant évite de relire les lignes conservées ; un balayage
+//    complet hebdomadaire rattrape les navires sortis de la watchlist.
+const PRUNE_JOB = "positions-prune-floor";
+const PRUNE_FULL_SWEEP_MS = 7 * 24 * 60 * 60 * 1000;
+const PRUNE_SLICE_MS = 40;
+const PRUNE_MIN_ROWS = 20;
+const PRUNE_MAX_ROWS = 1_000;
+
+let pruneRunning = false;
+
+export interface PruneResult {
+  removed: number;
+  scanned: number;
+  /** Plus long blocage de la boucle d'événements, en ms. */
+  worstMs: number;
+  fullSweep: boolean;
+}
+
+export async function pruneOldPositions(now = Date.now()): Promise<PruneResult | null> {
+  if (pruneRunning) return null;
+  pruneRunning = true;
+  try {
+    return await prunePositionsSlices(now);
+  } finally {
+    pruneRunning = false;
+  }
+}
+
+async function prunePositionsSlices(now: number): Promise<PruneResult> {
   const cutoff = now - POSITIONS_RETENTION_DAYS * 24 * 60 * 60 * 1000;
   const watchlistCutoff = now - WATCHLIST_RETENTION_DAYS * 24 * 60 * 60 * 1000;
-  // Par LOTS, en rendant la main entre deux lots. Avant : un seul DELETE de
-  // ~2 M de lignes par jour → 70 à 106 s de gel complet du serveur (les 4
-  // plus longs gels mesurés en prod, oct. 2026).
-  const dbi = db();
+  const raw = db().raw;
+  raw.exec(
+    `CREATE TABLE IF NOT EXISTS maintenance_jobs (
+       name TEXT PRIMARY KEY, done_at INTEGER NOT NULL, detail TEXT)`,
+  );
+  const job = raw.prepare(`SELECT done_at, detail FROM maintenance_jobs WHERE name = ?`).get(PRUNE_JOB) as
+    | { done_at: number; detail: string | null }
+    | undefined;
+  const floorSaved = Number(job?.detail ?? 0) || 0;
+  const fullSweep = !job || now - job.done_at > PRUNE_FULL_SWEEP_MS;
+  let floor = fullSweep ? 0 : floorSaved;
+
   const watched = new Set(
-    (dbi.raw
+    (raw
       .prepare(`SELECT DISTINCT mmsi FROM watchlist WHERE mmsi IS NOT NULL`)
       .all() as Array<{ mmsi: number }>).map((r) => r.mmsi),
   );
-  const pick = dbi.raw.prepare(
+  // Curseur (ts, rowid) : avance aussi sur les lignes conservées, sans relire
+  // ni sauter celles qui partagent le même ts.
+  let floorRid = -1;
+  const pick = raw.prepare(
     `SELECT rowid AS rid, mmsi, ts FROM positions INDEXED BY idx_positions_ts
-     WHERE ts < ? AND ts >= ?
-     ORDER BY ts
+     WHERE ts >= ? AND ts < ? AND (ts > ? OR rowid > ?)
+     ORDER BY ts, rowid
      LIMIT ?`,
   );
-  const del = dbi.raw.prepare(`DELETE FROM positions WHERE rowid = ?`);
-  const BATCH = 5_000;
+  const del = raw.prepare(`DELETE FROM positions WHERE rowid = ?`);
+  let size = 100;
   let removed = 0;
-  let floor = 0;
+  let scanned = 0;
+  let worstMs = 0;
   for (;;) {
-    const rows = pick.all(cutoff, floor, BATCH) as Array<{
+    // Une autre tâche peut avoir une transaction ouverte : on attend sa fin.
+    for (let w = 0; raw.isTransaction && w < 600; w++) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 100));
+    }
+    const t0 = performance.now();
+    const rows = pick.all(floor, cutoff, floor, floorRid, size) as Array<{
       rid: number;
       mmsi: number;
       ts: number;
     }>;
     if (rows.length === 0) break;
-    // Une autre tâche peut avoir une transaction ouverte : on attend qu'elle
-    // se termine plutôt que d'échouer (« cannot start a transaction within a
-    // transaction » — la purge a échoué ainsi 3 jours de suite, oct. 2026).
-    for (let w = 0; dbi.raw.isTransaction && w < 600; w++) {
-      await new Promise<void>((resolve) => setTimeout(resolve, 100));
-    }
-    dbi.raw.exec("BEGIN");
-    try {
-      for (const r of rows) {
-        // Watchlist : conservée jusqu'à WATCHLIST_RETENTION_DAYS.
-        if (r.ts >= watchlistCutoff && watched.has(r.mmsi)) continue;
-        removed += Number(del.run(r.rid).changes ?? 0);
+    const doomed = rows.filter((r) => r.ts < watchlistCutoff || !watched.has(r.mmsi));
+    if (doomed.length > 0) {
+      raw.exec("BEGIN");
+      try {
+        for (const r of doomed) removed += Number(del.run(r.rid).changes ?? 0);
+        raw.exec("COMMIT");
+      } catch (err) {
+        raw.exec("ROLLBACK");
+        throw err;
       }
-      dbi.raw.exec("COMMIT");
-    } catch (err) {
-      dbi.raw.exec("ROLLBACK");
-      throw err;
     }
-    // Les lignes watchlist conservées restent sous `cutoff` : on avance le
-    // plancher pour ne pas les relire indéfiniment. Égalité de ts possible
-    // en bord de lot : on relit ce ts (les lignes supprimées ont disparu).
-    const lastTs = rows[rows.length - 1].ts;
-    floor = lastTs > floor ? lastTs : floor + 1;
-    if (rows.length < BATCH) break;
-    await new Promise<void>((resolve) => setImmediate(resolve));
+    scanned += rows.length;
+    const last = rows[rows.length - 1];
+    floor = last.ts;
+    floorRid = last.rid;
+    const ms = performance.now() - t0;
+    if (ms > worstMs) worstMs = ms;
+    if (rows.length < size) break;
+    size = Math.round(
+      Math.min(PRUNE_MAX_ROWS, Math.max(PRUNE_MIN_ROWS, size * Math.min(1.5, PRUNE_SLICE_MS / Math.max(ms, 1)))),
+    );
+    await new Promise<void>((resolve) => setTimeout(resolve, Math.max(30, ms * 3)));
   }
-  return removed;
+  raw
+    .prepare(`INSERT OR REPLACE INTO maintenance_jobs (name, done_at, detail) VALUES (?, ?, ?)`)
+    .run(PRUNE_JOB, fullSweep ? now : job!.done_at, String(Math.max(floor, floorSaved)));
+  return { removed, scanned, worstMs: Math.round(worstMs), fullSweep };
 }
 
 export interface LastKnownPositionRow {

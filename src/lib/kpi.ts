@@ -68,16 +68,17 @@ export function computeKpiSnapshot(
 let interval: NodeJS.Timeout | undefined;
 let prunePositionsInterval: NodeJS.Timeout | undefined;
 
-const POSITIONS_PRUNE_INTERVAL_MS = 24 * 60 * 60 * 1000;
+// Toutes les heures : petites quantités, plutôt que 1,2 M de lignes d'un coup.
+const POSITIONS_PRUNE_INTERVAL_MS = 60 * 60 * 1000;
 const POSITIONS_PRUNE_INITIAL_DELAY_MS = 10 * 60 * 1000;
 
 async function runPositionsPrune() {
   try {
     const t0 = Date.now();
-    const removed = await pruneOldPositions();
-    if (removed > 0) {
+    const r = await pruneOldPositions();
+    if (r && r.removed > 0) {
       console.log(
-        `[db] pruneOldPositions removed=${removed} in ${Date.now() - t0}ms`,
+        `[db] pruneOldPositions removed=${r.removed} scanned=${r.scanned} in ${Date.now() - t0}ms worst=${r.worstMs}ms${r.fullSweep ? " full" : ""}`,
       );
     }
   } catch (err) {
@@ -172,7 +173,7 @@ export function startKpiSampler(intervalMs = 60_000) {
   tick();
   interval = setInterval(tick, intervalMs);
 
-  // Daily DB maintenance: prune positions older than 7 days. Deferred 10 min
+  // Hourly DB maintenance: prune positions older than 7 days. Deferred 10 min
   // after boot so the warm-up sanctions / chokepoint fetches finish first.
   setTimeout(runPositionsPrune, POSITIONS_PRUNE_INITIAL_DELAY_MS);
   prunePositionsInterval = setInterval(
