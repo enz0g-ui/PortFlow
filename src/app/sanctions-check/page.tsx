@@ -3,8 +3,6 @@ import Link from "next/link";
 import { Attributions } from "../components/Attributions";
 import { ScreenBox } from "../brief/ScreenBox";
 import { db } from "@/lib/db";
-import { getBrief } from "@/lib/brief";
-import { screenExamples } from "@/lib/screen";
 
 // Porte d'entrée indexable du criblage. Les résultats (/brief/screen) et les
 // fiches navire restent en noindex et fermés aux robots.
@@ -81,7 +79,6 @@ function fmtDay(ts: number): string {
 
 export default function SanctionsCheckPage() {
   const states = listStates();
-  const examples = screenExamples(getBrief("30d").events.filter((e) => e.kind === "sts"));
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -113,7 +110,7 @@ export default function SanctionsCheckPage() {
           one that is? Enter a name, IMO or MMSI. Free, no account.
         </p>
         <div className="rounded-lg border border-slate-700/80 bg-gradient-to-br from-slate-900 to-[#0a1220] p-5">
-          <ScreenBox examples={examples} />
+          <ScreenBox />
         </div>
       </section>
 
