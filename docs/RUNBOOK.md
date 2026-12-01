@@ -68,10 +68,12 @@ bash scripts/remote.sh exec 'pm2 list'
   then chrome://inspect (only do this if it's important — invasive).
 
 ### Bad deploy / need to roll back
+The previous build stays on disk (`.next-a` / `.next-b`); `.next-active` names the one served.
 ```bash
-bash scripts/remote.sh exec 'cd /opt/projects/portflow && git log --oneline -10'
-bash scripts/remote.sh exec 'cd /opt/projects/portflow && git checkout <SHA> && npm ci && npm run build && pm2 reload ecosystem.config.js --update-env'
+bash scripts/remote.sh exec 'cd /opt/projects/portflow && bash scripts/deploy.sh --rollback'
 ```
+A failed build needs nothing: the site keeps its current build and the log ends with "Deploy FAILED".
+Migrations are not undone by a rollback.
 Then on local machine: `git revert <bad-SHA>` and push so server is back in sync.
 
 ---

@@ -29,6 +29,10 @@ const dotenv = {
   ...loadDotenv(".env.local"),
 };
 
+// Dossier de build servi (écrit par scripts/deploy.sh). Sans ce fichier : .next.
+const activePath = resolve(__dirname, ".next-active");
+const distDir = existsSync(activePath) ? readFileSync(activePath, "utf-8").trim() : ".next";
+
 module.exports = {
   apps: [
     {
@@ -41,6 +45,7 @@ module.exports = {
         ...dotenv,
         NODE_ENV: "production",
         PORT: 3000,
+        NEXT_DIST_DIR: distDir || ".next",
       },
       // 2G : valeur de prod depuis longtemps (modif locale du serveur, reportee ici le 24/10/2026).
       max_memory_restart: "2G",

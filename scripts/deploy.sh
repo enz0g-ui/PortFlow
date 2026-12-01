@@ -2,108 +2,182 @@
 # One-shot deploy for Port Flow on infra-01.
 # Works whether run as root or as the deploy user.
 #
-# What it does:
-#   1. Detects effective user, fixes ownership if needed (.next, .git)
-#   2. git config safe.directory (so root can pull a deploy-owned repo)
-#   3. git pull --ff-only as the deploy user
-#   4. npm ci + npm run build as the deploy user
-#   5. pm2 startOrReload <ecosystem.config.js> --update-env
-#      (reloads via the file so changes to max_memory_restart, env, etc.
-#       are actually applied — pm2 reload <name> does NOT re-read the file)
-#   6. pm2 save (persist process list across reboots)
-#   7. Prints status + filtered boot log + /api/health check
+# Build à côté, bascule ensuite :
+#   - la prod sert .next-a ou .next-b (nommé dans .next-active ; .next avant
+#     le premier déploiement de ce type) ;
+#   - le build va dans l'autre dossier ; s'il échoue, le site n'est pas touché ;
+#   - après la bascule, si le site ne répond pas, retour au build précédent.
+#
+# Usage:
+#   bash scripts/deploy.sh              # pull, build, bascule
+#   bash scripts/deploy.sh --no-pull    # rebuild sans git pull
+#   bash scripts/deploy.sh --rollback   # ressert le build précédent
+#
+# La dernière ligne du log dit toujours le résultat : "Deployed at ...",
+# "Rolled back ..." ou "Deploy FAILED ...". Une migration de base ne se défait
+# pas.
 #
 # Failure modes this script handles (each one has bitten us):
 #   * git "dubious ownership" when running as root over a deploy-owned repo
-#   * .next/ left root-owned by a prior root-run build → EACCES on unlink
+#   * build dirs left root-owned by a prior root-run build: EACCES on unlink
 #   * pm2 reload <name> NOT re-reading ecosystem.config.js
-#
-# Usage:
-#   bash /opt/projects/portflow/scripts/deploy.sh
-#
-# Idempotent. Re-running is always safe.
+#   * a failed build (Google Fonts down) leaving a half-empty .next in service
+#   * npm ci wiping node_modules under the running process for nothing
 
-set -euo pipefail
+set -Eeuo pipefail
 
-REPO=/opt/projects/portflow
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
 APP=port-flow-web
 DEPLOY_USER=deploy
 ECOSYSTEM="$REPO/ecosystem.config.js"
-
-# If REPO doesn't match cwd's parent, bail rather than do the wrong thing.
-cd "$(dirname "$0")/.."
-ACTUAL_REPO="$(pwd)"
-if [[ "$ACTUAL_REPO" != "$REPO" ]]; then
-  REPO="$ACTUAL_REPO"
-  ECOSYSTEM="$REPO/ecosystem.config.js"
-fi
+ACTIVE_FILE="$REPO/.next-active"
+PREVIOUS_FILE="$REPO/.next-previous"
+BASE_URL="${BASE_URL:-http://localhost:3000}"
+HEALTH_WAIT_S="${HEALTH_WAIT_S:-240}"
+MODE="${1:-}"
+cd "$REPO"
 
 log() { printf "\n\033[1;36m▸ %s\033[0m\n" "$*"; }
 ok()  { printf "\033[1;32m✓ %s\033[0m\n" "$*"; }
 warn(){ printf "\033[1;33m⚠ %s\033[0m\n" "$*"; }
 
+STEP="start"
+failed() {
+  trap - ERR
+  printf "\n\033[1;31m✗ Deploy FAILED at step '%s' (%s)\033[0m\n" "$STEP" "$(date -u +%FT%TZ)"
+  exit 1
+}
+trap failed ERR
+
+# Un seul déploiement à la fois. Le verrou n'est pas transmis à pm2 (9>&-).
+STEP="lock (another deploy is running)"
+exec 9>"/tmp/portflow-deploy.$(id -u).lock"
+flock -n 9 || failed
+
 CURRENT_USER="$(id -un)"
 log "Running as: $CURRENT_USER (target deploy user: $DEPLOY_USER)"
-
-# When we're root, we need to (a) bless the repo path for git, and (b) fix
-# any root-owned files left by a prior root-run build, otherwise the deploy
-# user can't unlink them when rebuilding.
+RUN=()
+STEP="ownership"
 if [[ "$CURRENT_USER" == "root" ]]; then
-  log "Marking repo safe for git operations under root"
   git config --global --add safe.directory "$REPO" >/dev/null
+  chown -R "$DEPLOY_USER":"$DEPLOY_USER" "$REPO"/.next* "$REPO/.git" 2>/dev/null || true
+  RUN=(sudo -u "$DEPLOY_USER")
+fi
+as_deploy() { "${RUN[@]}" "$@" 9>&-; }
 
-  log "Resetting ownership of build artifacts to $DEPLOY_USER"
-  chown -R "$DEPLOY_USER":"$DEPLOY_USER" "$REPO/.next" 2>/dev/null || true
-  chown -R "$DEPLOY_USER":"$DEPLOY_USER" "$REPO/.git" 2>/dev/null || true
+active() {
+  if [[ -s "$ACTIVE_FILE" ]]; then tr -d '[:space:]' < "$ACTIVE_FILE"; else printf '.next'; fi
+}
 
-  RUN_AS_DEPLOY=(sudo -u "$DEPLOY_USER")
-elif [[ "$CURRENT_USER" == "$DEPLOY_USER" ]]; then
-  RUN_AS_DEPLOY=()
-else
-  warn "Running as $CURRENT_USER (not root, not $DEPLOY_USER) — assuming privileges are sufficient"
-  RUN_AS_DEPLOY=()
+# Écriture atomique : jamais de pointeur à moitié écrit.
+write_file() {
+  as_deploy bash -c 'printf "%s\n" "$1" > "$2.tmp" && mv "$2.tmp" "$2"' _ "$1" "$2"
+}
+
+reload() { pm2 startOrReload "$ECOSYSTEM" --update-env 9>&-; }
+
+# La santé seule ne suffit pas : l'ancien processus pourrait encore répondre.
+# On demande aussi un fichier statique du build servi.
+healthy() {
+  local dir="$1" css end
+  css="$(cd "$REPO/$dir/static" && find . -name '*.css' -printf '%P\n' | sort | head -n 1)" || return 1
+  [[ -n "$css" ]] || return 1
+  end=$((SECONDS + HEALTH_WAIT_S))
+  while (( SECONDS < end )); do
+    if curl -sf -m 15 -o /dev/null "$BASE_URL/api/health" &&
+      curl -sf -m 15 -o /dev/null "$BASE_URL/_next/static/$css" &&
+      curl -sf -m 30 -o /dev/null "$BASE_URL/"; then
+      return 0
+    fi
+    sleep 3
+  done
+  return 1
+}
+
+if [[ "$MODE" == "--rollback" ]]; then
+  STEP="rollback"
+  CUR="$(active)"
+  PREV="$(cat "$PREVIOUS_FILE" 2>/dev/null || true)"
+  if [[ -z "$PREV" || ! -f "$REPO/$PREV/BUILD_ID" ]]; then
+    warn "No previous build on disk"
+    failed
+  fi
+  write_file "$PREV" "$ACTIVE_FILE"
+  write_file "$CUR" "$PREVIOUS_FILE"
+  reload
+  pm2 save >/dev/null
+  healthy "$PREV" || failed
+  ok "Rolled back to $PREV at $(date -u +%FT%TZ)"
+  exit 0
 fi
 
-# First-time setup if no env file.
+STEP="setup"
 if [[ ! -f "$REPO/.env.local" ]]; then
   log "No .env.local — running setup wizard"
-  "${RUN_AS_DEPLOY[@]}" bash -c "cd '$REPO' && npm run setup"
+  as_deploy npm run setup
 fi
 
-log "Pulling latest from $(git -C "$REPO" remote get-url origin 2>/dev/null || echo origin)"
-"${RUN_AS_DEPLOY[@]}" git -C "$REPO" fetch --tags --prune
-"${RUN_AS_DEPLOY[@]}" git -C "$REPO" pull --ff-only
+if [[ "$MODE" != "--no-pull" ]]; then
+  STEP="git pull"
+  log "Pulling latest"
+  as_deploy git -C "$REPO" fetch --tags --prune
+  as_deploy git -C "$REPO" pull --ff-only
+fi
 
-log "Installing dependencies (npm ci)"
-"${RUN_AS_DEPLOY[@]}" bash -c "cd '$REPO' && npm ci --no-audit --no-fund"
-
-log "Building production bundle"
-"${RUN_AS_DEPLOY[@]}" bash -c "cd '$REPO' && NODE_ENV=production npm run build"
-
-log "PM2 startOrReload (re-reads $ECOSYSTEM, applies memory/env changes)"
-pm2 startOrReload "$ECOSYSTEM" --update-env
-pm2 save >/dev/null
-
-log "Waiting 30s for deferred ingestors to fire (UKSL@90s/OFAC@120s come later)"
-sleep 30
-
-echo
-log "Status after deploy"
-pm2 show "$APP" 2>/dev/null | grep -E 'status|uptime|↺|restarts|memory|unstable' || true
-
-echo
-log "Recent boot log (EADDRINUSE noise filtered out)"
-pm2 logs "$APP" --lines 60 --nostream 2>/dev/null \
-  | grep -v -E '(EADDRINUSE|Failed to start|address already|new Promise|errno:|syscall:)' \
-  | tail -30
-
-echo
-log "Health check"
-if curl -sf http://localhost:3000/api/health >/dev/null 2>&1; then
-  ok "/api/health responds 200 (origin healthy)"
+STEP="npm ci"
+LOCK_SHA="$({ sha256sum < package-lock.json; node -v; } | sha256sum | cut -d' ' -f1)"
+STAMP="$REPO/node_modules/.portflow-lock"
+if [[ "$(cat "$STAMP" 2>/dev/null || true)" == "$LOCK_SHA" ]]; then
+  log "Dependencies unchanged: npm ci skipped"
 else
-  warn "/api/health does not respond locally — check ss -tlnp | grep :3000"
+  log "Installing dependencies (npm ci)"
+  as_deploy npm ci --no-audit --no-fund
+  write_file "$LOCK_SHA" "$STAMP"
 fi
+
+CUR="$(active)"
+if [[ "$CUR" == ".next-a" ]]; then NEXT=.next-b; else NEXT=.next-a; fi
+
+STEP="build"
+log "Building into $NEXT (site keeps serving $CUR)"
+# Les types générés des autres builds ne servent pas à l'exécution, mais
+# feraient échouer la vérification si une page a été supprimée depuis.
+as_deploy rm -rf "$NEXT" .next/types .next/dev .next-a/types .next-b/types
+# Si ce build a déjà servi, il n'existe plus : pas de retour vers lui.
+if [[ "$(cat "$PREVIOUS_FILE" 2>/dev/null || true)" == "$NEXT" ]]; then as_deploy rm -f "$PREVIOUS_FILE"; fi
+as_deploy env NODE_ENV=production NEXT_DIST_DIR="$NEXT" npm run build
+
+STEP="build check"
+for f in BUILD_ID server/pages/500.html server/app-paths-manifest.json; do
+  if [[ ! -s "$REPO/$NEXT/$f" ]]; then
+    warn "missing $NEXT/$f"
+    failed
+  fi
+done
+
+STEP="switch"
+log "Switching $CUR -> $NEXT"
+write_file "$CUR" "$PREVIOUS_FILE"
+write_file "$NEXT" "$ACTIVE_FILE"
+reload || true
+
+STEP="health check"
+log "Health check"
+if ! healthy "$NEXT"; then
+  warn "The new build does not answer: going back to $CUR"
+  write_file "$CUR" "$ACTIVE_FILE"
+  as_deploy rm -f "$PREVIOUS_FILE"
+  reload || true
+  pm2 save >/dev/null || true
+  STEP="health check (site back on $CUR)"
+  healthy "$CUR" || STEP="health check (and $CUR does not answer either)"
+  failed
+fi
+pm2 save >/dev/null || true
+ok "Health, home page and static files answer"
+
+log "Status after deploy"
+pm2 show "$APP" 2>/dev/null | grep -E 'status|uptime|restarts|unstable' || true
 
 echo
 ok "Deployed at $(date -u +%FT%TZ)"

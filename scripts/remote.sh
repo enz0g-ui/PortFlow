@@ -79,8 +79,8 @@ case "$cmd" in
     log "Running diagnostics on $TARGET"
     ssh_run "set -e; cd '$DEPLOY_PROJECT_DIR'; \
       echo '=== git ===';        git log -1 --oneline; \
-      echo '=== build ===';      [ -f .next/BUILD_ID ] && stat -c '%y  %n' .next/BUILD_ID || echo 'no build'; \
-      echo '=== css/js ===';     find .next/static -name '*.css' -o -name '*.js' 2>/dev/null | head -10; \
+      echo '=== build ===';      ls -l --time-style=long-iso .next*/BUILD_ID 2>/dev/null; cat .next-active 2>/dev/null || echo '.next (no pointer)'; \
+      echo '=== css/js ===';     find .next*/static -name '*.css' -o -name '*.js' 2>/dev/null | head -10; \
       echo '=== pm2 ===';        pm2 list | tail -n +1; \
       echo '=== HTTP ===';       curl -sI -o /dev/null -w 'status=%{http_code}  total=%{time_total}s\n' https://localhost --resolve localhost:443:127.0.0.1 -k; \
       echo '=== port 3000 ==='; ss -tlnp 2>/dev/null | grep ':3000 ' || echo 'no listener'"
@@ -114,7 +114,8 @@ case "$cmd" in
 
   build)
     log "Rebuilding (no git pull)"
-    ssh_run_tty "cd '$DEPLOY_PROJECT_DIR' && NODE_ENV=production npm run build && pm2 reload ecosystem.config.js --update-env"
+    # Même chemin que deploy : build à côté, puis bascule si tout va bien.
+    ssh_run_tty "cd '$DEPLOY_PROJECT_DIR' && bash scripts/deploy.sh --no-pull"
     ;;
 
   env)
@@ -199,7 +200,7 @@ case "$cmd" in
       echo "=== ports ==="
       ssh_run "ss -tlnp 2>/dev/null | grep -E ':(80|443|3000)' || echo none"
       echo "=== disk ==="
-      ssh_run "df -h / && du -sh '$DEPLOY_PROJECT_DIR'/.next '$DEPLOY_PROJECT_DIR'/data 2>/dev/null"
+      ssh_run "df -h / && du -sh '$DEPLOY_PROJECT_DIR'/.next* '$DEPLOY_PROJECT_DIR'/data 2>/dev/null"
       echo "=== /api/health ==="
       ssh_run "curl -s http://localhost:3000/api/health"
       echo "=== nginx ==="
@@ -224,7 +225,7 @@ case "$cmd" in
 
   disk)
     log "Disk usage breakdown"
-    ssh_run "df -h / && echo --- && du -sh '$DEPLOY_PROJECT_DIR'/.next '$DEPLOY_PROJECT_DIR'/data '$DEPLOY_PROJECT_DIR'/node_modules 2>/dev/null && echo --- && find '$DEPLOY_PROJECT_DIR'/data -type f | xargs ls -lh 2>/dev/null | head"
+    ssh_run "df -h / && echo --- && du -sh '$DEPLOY_PROJECT_DIR'/.next* '$DEPLOY_PROJECT_DIR'/data '$DEPLOY_PROJECT_DIR'/node_modules 2>/dev/null && echo --- && find '$DEPLOY_PROJECT_DIR'/data -type f | xargs ls -lh 2>/dev/null | head"
     ;;
 
   reset-tier)

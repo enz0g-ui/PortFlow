@@ -1,36 +1,10 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
 import { I18nProvider } from "@/lib/i18n/context";
 import { AuthShell } from "./components/AuthShell";
 import { DemoBanner } from "./components/DemoBanner";
 import { GlobalRail } from "./components/GlobalRail";
+import { fontVariables } from "./fonts";
 import "./globals.css";
-
-// Design system « la preuve d'abord » (refonte 13/07/2026) : Space Grotesk
-// pour le texte, IBM Plex Mono pour les chiffres et labels techniques. On
-// réutilise les variables historiques --font-geist-* pour que TOUTE l'app
-// (dashboard compris) bascule sans churn de classes.
-const geistSans = Space_Grotesk({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const geistMono = IBM_Plex_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-// « Command deck » (handoff Modernisation dashboard, 26/07/2026) : IBM Plex
-// Sans pour le texte du dashboard uniquement. Chargée ici mais appliquée
-// seulement sous `.pf-deck` (globals.css) via un remap de --font-geist-sans,
-// pour ne pas toucher la landing / les pages publiques (restées Space Grotesk).
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-});
 
 // Search-engine ownership verification. Tokens are env-driven so they can be
 // rotated/added without a code commit (they're public by design — they end up
@@ -135,7 +109,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${plexSans.variable} h-full antialiased`}
+      className={`${fontVariables} h-full antialiased`}
     >
       {/* lg:pl-[60px] : gouttière gauche pour le rail de navigation global
           (fixed, lg+). pb-[52px] : place pour la barre d'onglets mobile

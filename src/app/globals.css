@@ -76,6 +76,15 @@ body {
     sans-serif;
 }
 
+/* Polices (src/app/fonts.ts). Le fichier étendu passe en premier : son
+   unicode-range exclut le latin de base, qui tombe donc sur le fichier
+   principal et sa police de repli ajustée. */
+:root {
+  --font-geist-sans: var(--font-sg-ext), var(--font-sg);
+  --font-geist-mono: var(--font-pm-ext), var(--font-pm);
+  --font-plex-sans: var(--font-ps-ext), var(--font-ps);
+}
+
 /* ============================================================================
    COMMAND DECK — handoff « Modernisation dashboard Portflow » (26/07/2026)
    Tokens exacts du handoff, SCOPÉS au dashboard via `.pf-deck` (posé sur le

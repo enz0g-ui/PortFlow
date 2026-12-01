@@ -15,6 +15,9 @@ const SECURITY_HEADERS_BASE = [
 ];
 
 const nextConfig: NextConfig = {
+  // scripts/deploy.sh construit dans .next-a / .next-b en alternance : un build
+  // raté ne touche pas le dossier que sert la prod. Ailleurs : .next.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // Generate sourcemaps for production builds so they can be uploaded to Sentry.
   // Without this, Sentry shows minified stack traces.
   productionBrowserSourceMaps: true,
