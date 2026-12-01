@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { listBriefs } from "@/lib/news/briefs";
+import { CHOKEPOINT_PAGES } from "@/lib/chokepoint-pages";
 import { PORTS } from "@/lib/ports";
 
 const BASE = "https://portflow.uk";
@@ -14,6 +15,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
   const ports: MetadataRoute.Sitemap = PORTS.map((p) => ({
     url: `${BASE}/ports/${p.id}`,
+    lastModified: now,
+    changeFrequency: "daily",
+    priority: 0.7,
+  }));
+  const straits: MetadataRoute.Sitemap = CHOKEPOINT_PAGES.map((c) => ({
+    url: `${BASE}/chokepoints/${c.slug}`,
     lastModified: now,
     changeFrequency: "daily",
     priority: 0.7,
@@ -34,7 +41,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/receipts`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE}/demurrage-calculator`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE}/security`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${BASE}/sanctions-check`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${BASE}/chokepoints`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     ...ports,
+    ...straits,
     ...briefs,
   ];
 }

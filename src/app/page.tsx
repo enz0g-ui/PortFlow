@@ -389,7 +389,9 @@ export default async function Home({
             <Link href="/methodology" className="hover:text-slate-200">Methodology</Link>
             <Link href="/precision" className="hover:text-slate-200">Benchmark</Link>
             <Link href="/receipts" className="hover:text-slate-200">Receipts</Link>
+            <Link href="/sanctions-check" className="hover:text-slate-200">Sanctions check</Link>
             <Link href="/ports" className="hover:text-slate-200">Ports</Link>
+            <Link href="/chokepoints" className="hover:text-slate-200">Chokepoints</Link>
             <Link href="/demurrage-calculator" className="hover:text-slate-200">Demurrage calc</Link>
             <Link href="/security" className="hover:text-slate-200">Security</Link>
             <Link href="/guide" className="hover:text-slate-200">Guide</Link>
