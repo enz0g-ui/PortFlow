@@ -77,15 +77,14 @@ write_file() {
 reload() { pm2 startOrReload "$ECOSYSTEM" --update-env 9>&-; }
 
 # La santé seule ne suffit pas : l'ancien processus pourrait encore répondre.
-# On demande aussi un fichier statique du build servi.
+# On demande aussi un fichier statique propre au build servi.
 healthy() {
-  local dir="$1" css end
-  css="$(cd "$REPO/$dir/static" && find . -name '*.css' -printf '%P\n' | sort | head -n 1)" || return 1
-  [[ -n "$css" ]] || return 1
+  local dir="$1" own end
+  own="$(cat "$REPO/$dir/BUILD_ID")/_buildManifest.js" || return 1
   end=$((SECONDS + HEALTH_WAIT_S))
   while (( SECONDS < end )); do
     if curl -sf -m 15 -o /dev/null "$BASE_URL/api/health" &&
-      curl -sf -m 15 -o /dev/null "$BASE_URL/_next/static/$css" &&
+      curl -sf -m 15 -o /dev/null "$BASE_URL/_next/static/$own" &&
       curl -sf -m 30 -o /dev/null "$BASE_URL/"; then
       return 0
     fi
@@ -154,6 +153,27 @@ for f in BUILD_ID server/pages/500.html server/app-paths-manifest.json; do
     failed
   fi
 done
+
+# Cloudflare et les onglets ouverts gardent des pages du build précédent, qui
+# demandent ses fichiers. On les garde quelques jours dans le nouveau (avant le
+# démarrage : Next dresse la liste des fichiers statiques à ce moment-là).
+STEP="keep previous static files"
+keep_static() {
+  local from="$1" to="$2" f src
+  (cd "$to/static" && find . -type f -printf '%P\n' | sort) > "$to/static-own.txt"
+  [[ -d "$from/static" ]] || return 0
+  while IFS= read -r f; do
+    [[ -e "$to/static/$f" ]] && continue
+    src="$from/static/$f"
+    mkdir -p "$(dirname "$to/static/$f")"
+    if [[ ! -f "$from/static-own.txt" ]] || grep -qxF -- "$f" "$from/static-own.txt"; then
+      cp "$src" "$to/static/$f"      # du build remplacé : datés de maintenant
+    elif [[ -n "$(find "$src" -mtime -7)" ]]; then
+      cp -p "$src" "$to/static/$f"   # plus anciens : gardés une semaine
+    fi
+  done < <(cd "$from/static" && find . -type f -printf '%P\n')
+}
+as_deploy bash -c "set -e; $(declare -f keep_static); keep_static \"\$1\" \"\$2\"" _ "$REPO/$CUR" "$REPO/$NEXT"
 
 STEP="switch"
 log "Switching $CUR -> $NEXT"

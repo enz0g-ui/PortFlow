@@ -21,7 +21,6 @@ set -euo pipefail
 
 HOST=enz0g@192.168.1.163
 DIR='~/portflow-staging'
-PM2=/home/enz0g/.npm-global/bin/pm2
 
 branch="${1:-$(git rev-parse --abbrev-ref HEAD)}"
 
@@ -35,10 +34,7 @@ ssh -o BatchMode=yes "$HOST" "
   git fetch -q origin
   git checkout -q '$branch' 2>/dev/null || git checkout -qb '$branch' 'origin/$branch'
   git reset --hard -q 'origin/$branch'
-  npm ci --progress=false 2>&1 | tail -1
-  npm run build 2>&1 | tail -2
-  $PM2 startOrReload ecosystem.config.js --update-env >/dev/null
-  sleep 5
+  PATH=/home/enz0g/.npm-global/bin:\$PATH bash scripts/deploy.sh --no-pull 2>&1 | tail -2
   curl -s -o /dev/null -w 'staging HTTP %{http_code}\n' http://localhost:3000/
   git log --oneline -1
 "

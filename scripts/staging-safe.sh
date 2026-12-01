@@ -22,9 +22,7 @@ ssh -o BatchMode=yes "$HOST" "
   git checkout -q '$branch' 2>/dev/null || git checkout -qb '$branch' 'origin/$branch'
   git reset --hard -q 'origin/$branch'
   $PM2 stop port-flow-web >/dev/null 2>&1 || true
-  npm ci --progress=false --no-audit --no-fund 2>&1 | tail -1
-  NODE_OPTIONS='--max-old-space-size=1536' npm run build 2>&1 | tail -2
-  $PM2 startOrReload ecosystem.config.js --update-env >/dev/null
+  NODE_OPTIONS='--max-old-space-size=1536' PATH=/home/enz0g/.npm-global/bin:\$PATH bash scripts/deploy.sh --no-pull 2>&1 | tail -2
 "
 echo "▸ Vérification"
 sleep 5
