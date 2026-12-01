@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Maritime chokepoints — transits and listed ships",
   description:
-    "Hormuz, Suez, Bab el-Mandeb, Malacca, Bosphorus, Gibraltar and more: daily transits published by the IMF, and the ships our AIS receivers saw this week, including ships on sanctions lists.",
+    "Hormuz, Suez, Bab el-Mandeb, Malacca, Bosphorus, Gibraltar and more: daily transits estimated by the IMF, and the ships our AIS receivers saw this week, including ships on sanctions lists.",
   alternates: { canonical: "https://portflow.uk/chokepoints" },
   robots: { index: true, follow: true },
 };
@@ -28,8 +28,8 @@ export default function ChokepointsPage() {
       <section className="space-y-4">
         <h1 className="text-3xl font-bold tracking-tight">Maritime chokepoints</h1>
         <p className="max-w-2xl text-base text-slate-300">
-          {CHOKEPOINT_PAGES.length} straits and canals: official daily transits
-          from the IMF, and what our own receivers saw over the last 7 days.
+          {CHOKEPOINT_PAGES.length} straits and canals: daily transits estimated
+          by the IMF, and what our own receivers saw over the last 7 days.
         </p>
       </section>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

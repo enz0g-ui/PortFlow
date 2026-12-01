@@ -20,7 +20,7 @@ export async function generateMetadata({
     ? `${c.name} — daily transits`
     : `${c.name} — ${c.imf ? "daily transits" : "ship traffic"} and listed ships`;
   const parts = [
-    c.imf ? "daily transits published by the IMF" : null,
+    c.imf ? "daily transits estimated by the IMF" : null,
     c.thin ? null : "ships seen by AIS receivers over the last 7 days, including ships on OFAC, UK, UN and EU lists",
   ].filter(Boolean);
   return {
@@ -90,12 +90,12 @@ export default async function ChokepointDetail({ params }: { params: Promise<{ s
             <Stat
               label="Transits a day (IMF)"
               value={fmtAvg(imf.avg7)}
-              hint={`7-day average to ${day(imf.latest)}`}
+              hint={`7-day average to ${day(imf.latest)}${imf.tanker7 != null ? `, of which tankers ${fmtAvg(imf.tanker7)}` : ""}`}
             />
             <Stat
               label={`Average, ${imf.prevDays} days before`}
               value={fmtAvg(imf.avgPrev)}
-              hint={imf.tanker7 != null ? `tankers now: ${fmtAvg(imf.tanker7)} a day` : "same source"}
+              hint="transits a day, same source"
             />
           </>
         ) : null}
@@ -152,7 +152,7 @@ export default async function ChokepointDetail({ params }: { params: Promise<{ s
             >
               IMF PortWatch
             </a>
-            , published with a delay.
+            , AIS-based estimates published with a delay.
           </p>
         </section>
       ) : null}

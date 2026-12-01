@@ -177,7 +177,7 @@ export default async function BriefPage({
         {/* CTA */}
         <section className="flex flex-col items-start gap-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-slate-300">
-            Check any of these numbers yourself — live, no signup.
+            {b.correction ? "The dashboard is open, no signup." : "Check any of these numbers yourself — live, no signup."}
           </p>
           <Link
             href="/app"
