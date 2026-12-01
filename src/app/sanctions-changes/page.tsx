@@ -179,6 +179,22 @@ export default async function SanctionsChangesPage({ searchParams }: { searchPar
         )}
       </section>
 
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-sky-700/40 bg-sky-500/[0.06] p-5">
+        <div>
+          <h2 className="font-semibold text-slate-100">Know when a ship you follow is listed</h2>
+          <p className="mt-1 max-w-xl text-sm text-slate-400">
+            An alert by email, Slack or webhook when a ship on your watchlist is
+            added to a list, removed, or renamed on it. From the Starter plan.
+          </p>
+        </div>
+        <Link
+          href="/pricing"
+          className="rounded bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400"
+        >
+          See plans →
+        </Link>
+      </section>
+
       <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-5">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">The weekly data brief</h2>
         <p className="mb-3 mt-1 max-w-xl text-sm text-slate-400">

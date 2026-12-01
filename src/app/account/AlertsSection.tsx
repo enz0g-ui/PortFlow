@@ -10,7 +10,8 @@ type EventName =
   | "vessel.eta_approaching"
   | "vessel.sanctioned_chokepoint_transit"
   | "vessel.sea_contact"
-  | "vessel.ais_gap";
+  | "vessel.ais_gap"
+  | "vessel.list_change";
 
 interface Alert {
   id: number;
@@ -244,6 +245,9 @@ export function AlertsSection() {
                 vessel.sea_contact (contact at sea · compliance)
               </option>
               <option value="vessel.ais_gap">vessel.ais_gap (AIS gap · compliance)</option>
+              <option value="vessel.list_change">
+                vessel.list_change (sanctions list change · compliance)
+              </option>
             </select>
           </div>
           {form.event === "vessel.eta_approaching" ? (

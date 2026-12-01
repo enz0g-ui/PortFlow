@@ -30,6 +30,7 @@ const VALID_EVENTS = new Set<AlertEvent>([
   "vessel.sanctioned_chokepoint_transit",
   "vessel.sea_contact",
   "vessel.ais_gap",
+  "vessel.list_change",
 ]);
 
 function isHttpsUrl(url: string): boolean {

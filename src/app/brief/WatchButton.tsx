@@ -11,7 +11,7 @@ type State = "idle" | "busy" | "done" | "signin" | "upgrade" | "full" | "error";
 export function WatchButton({
   mmsi,
   mmsis,
-  label = "◉ Watch: alert me on new contacts or AIS gaps",
+  label = "◉ Watch: alert me on new contacts, AIS gaps or list changes",
   back,
   className,
 }: {

@@ -16,7 +16,8 @@ export type AlertEvent =
   | "vessel.eta_approaching"
   | "vessel.sanctioned_chokepoint_transit"
   | "vessel.sea_contact"
-  | "vessel.ais_gap";
+  | "vessel.ais_gap"
+  | "vessel.list_change";
 
 export interface UserAlert {
   id: number;
@@ -125,7 +126,7 @@ export function setAlertActive(
   return r.changes > 0;
 }
 
-interface VesselEventPayload {
+export interface VesselEventPayload {
   mmsi: number;
   vesselName: string;
   port: string;
@@ -188,7 +189,16 @@ function formatHumanLine(
       return `🔗  ${payload.vesselName}${cargo} — ${payload.detail ?? "contact at sea"} · ${payload.portName} · ${t} (MMSI ${payload.mmsi})${payload.link ? ` ${payload.link}` : ""}`;
     case "vessel.ais_gap":
       return `📡  ${payload.vesselName}${cargo} went silent (AIS gap) near ${payload.portName} at ${t}${payload.detail ? ` — ${payload.detail}` : ""} (MMSI ${payload.mmsi})${payload.link ? ` ${payload.link}` : ""}`;
+    case "vessel.list_change": {
+      const id = payload.imo ? ` (IMO ${payload.imo})` : payload.mmsi ? ` (MMSI ${payload.mmsi})` : "";
+      const what = [payload.detail, payload.portName].filter(Boolean).join(" ");
+      return `📋  ${payload.vesselName}${id} — ${what} · seen ${t}${payload.link ? ` ${payload.link}` : ""}`;
+    }
   }
+}
+
+function esc(v: string): string {
+  return v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 function formatEmailHtml(
@@ -212,19 +222,33 @@ function formatEmailHtml(
                 ? `${payload.detail ?? "contact at sea"} ·`
                 : event === "vessel.ais_gap"
                   ? "AIS gap (transponder silent) near"
-                  : "event at";
+                  : event === "vessel.list_change"
+                    ? (payload.detail ?? "")
+                    : "event at";
+  const ids =
+    event === "vessel.list_change"
+      ? `seen ${t}${payload.imo ? ` · IMO ${payload.imo}` : payload.mmsi ? ` · MMSI ${payload.mmsi}` : ""}`
+      : `${t} · MMSI ${payload.mmsi}`;
+  const cta =
+    event === "vessel.list_change"
+      ? payload.mmsi
+        ? "Open the vessel record →"
+        : "See the list changes →"
+      : payload.link
+        ? "Open the evidence →"
+        : "Open my fleet →";
   return `
 <!doctype html>
 <html><body style="font-family: system-ui, sans-serif; background: #0b0f17; color: #e6edf3; padding: 24px;">
   <div style="max-width: 540px; margin: 0 auto; background: #111827; border: 1px solid #1f2937; border-radius: 8px; padding: 20px;">
     <h2 style="margin: 0 0 8px; color: #38bdf8; font-size: 18px;">Port Flow</h2>
     <p style="margin: 0 0 16px; font-size: 13px; color: #94a3b8;">${event}</p>
-    <p style="margin: 0 0 4px; font-size: 16px; font-weight: 600;">${payload.vesselName}${cargo}</p>
-    <p style="margin: 0 0 8px; color: #cbd5e1;">${verb} <strong>${payload.portName}</strong></p>
-    <p style="margin: 0 0 16px; font-size: 12px; color: #64748b;">${t} · MMSI ${payload.mmsi}</p>
+    <p style="margin: 0 0 4px; font-size: 16px; font-weight: 600;">${esc(payload.vesselName)}${esc(cargo)}</p>
+    <p style="margin: 0 0 8px; color: #cbd5e1;">${esc(verb)} <strong>${esc(payload.portName)}</strong></p>
+    <p style="margin: 0 0 16px; font-size: 12px; color: #64748b;">${ids}</p>
     <hr style="border: none; border-top: 1px solid #1f2937; margin: 16px 0;" />
     <p style="margin: 0; font-size: 11px; color: #64748b;">
-      <a href="${payload.link ?? "https://portflow.uk/fleet"}" style="color: #38bdf8; text-decoration: none;">${payload.link ? "Open the evidence →" : "Open my fleet →"}</a>
+      <a href="${payload.link ?? "https://portflow.uk/fleet"}" style="color: #38bdf8; text-decoration: none;">${cta}</a>
     </p>
   </div>
 </body></html>`.trim();
@@ -341,6 +365,15 @@ async function deliver(alert: UserAlert, payload: VesselEventPayload) {
       )
       .run(Date.now(), alert.id);
   }
+}
+
+/** Livre une alerte et renvoie le statut enregistré (2xx = reçu). */
+export async function deliverAlert(alert: UserAlert, payload: VesselEventPayload): Promise<number> {
+  await deliver(alert, payload);
+  const r = db()
+    .raw.prepare(`SELECT last_status FROM user_alerts WHERE id = ?`)
+    .get(alert.id) as { last_status: number | null } | undefined;
+  return r?.last_status ?? -1;
 }
 
 export async function fireVesselEvent(

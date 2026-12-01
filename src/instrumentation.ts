@@ -244,6 +244,8 @@ export async function register() {
   // Alertes « contact en mer » et « coupure AIS » (watchlist + navires listés).
   const { startSeaAlerts } = await import("./lib/sea-alerts");
   startSeaAlerts();
+  const { startListAlerts } = await import("./lib/list-alerts");
+  startListAlerts();
 
   // Nettoyage UNIQUE des doublons mouillage / rencontres (fenêtre glissante
   // → une ligne par passage, ~97 % de doublons mesurés en oct. 2026). Les
