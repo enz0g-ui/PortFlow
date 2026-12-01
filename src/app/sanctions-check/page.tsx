@@ -151,6 +151,10 @@ export default function SanctionsCheckPage() {
 
       <p className="text-sm text-slate-400">
         See also:{" "}
+        <Link href="/sanctions-changes" className="text-sky-400 hover:text-sky-300">
+          ships added to and removed from the lists
+        </Link>
+        ,{" "}
         <Link href="/chokepoints" className="text-sky-400 hover:text-sky-300">
           listed ships seen at the main chokepoints
         </Link>{" "}

@@ -12,6 +12,7 @@ import {
   type VesselSheet,
 } from "@/lib/brief";
 import { identityChecks, linkedCompanies } from "@/lib/identity";
+import { changeText, getVesselChanges } from "@/lib/sanctions-changes";
 import { getNetwork } from "@/lib/screen";
 import { CopyButton } from "../../../components/CopyButton";
 import { BriefBar } from "../../BriefBar";
@@ -197,6 +198,7 @@ export default async function VesselRecordPage({
   const typicalStayH = pastStays.length >= 2 ? pastStays[Math.floor(pastStays.length / 2)] : null;
   const summary = summarize(v, net.twoStepListed);
   const idChecks = identityChecks({ mmsi, imo: v.imo, aisName: v.name });
+  const listChanges = getVesselChanges(mmsi, v.imo);
   const companies = linkedCompanies(mmsi, v.imo);
   const now = v.generatedAt;
 
@@ -601,6 +603,26 @@ export default async function VesselRecordPage({
                     </div>
                   ))}
                 </div>
+              </section>
+            ) : null}
+
+            {listChanges.length > 0 ? (
+              <section>
+                <h2 className="text-lg font-semibold text-slate-50">List history</h2>
+                <p className="text-xs text-slate-500">
+                  Dated by the day we saw the change.{" "}
+                  <Link href="/sanctions-changes" className="text-sky-400 hover:text-sky-300">
+                    All list changes
+                  </Link>
+                </p>
+                <ul className="mt-3 divide-y divide-slate-800 rounded-md border border-slate-800 text-sm">
+                  {listChanges.map((c) => (
+                    <li key={c.id} className="flex flex-wrap gap-x-3 px-3 py-2">
+                      <span className="text-slate-500">{fmtDate(c.at)}</span>
+                      <span className="text-slate-200">{changeText(c)}</span>
+                    </li>
+                  ))}
+                </ul>
               </section>
             ) : null}
           </div>

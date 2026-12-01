@@ -42,6 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/demurrage-calculator`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE}/security`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: `${BASE}/sanctions-check`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${BASE}/sanctions-changes`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE}/chokepoints`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     ...ports,
     ...straits,

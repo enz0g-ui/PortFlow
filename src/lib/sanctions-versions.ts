@@ -217,10 +217,24 @@ export function finishIngest(opts: {
     // first_seen_at volontairement ABSENT du DO UPDATE : préservé.
   );
 
+  // État d'avant, pour le journal des changements.
+  const before = new Map(
+    (
+      raw
+        .prepare(
+          `SELECT source_id, ship_name, imo, mmsi, flag, regime, listed_on, delisted_at
+           FROM sanctioned_vessels WHERE source = ?`,
+        )
+        .all(meta.source) as unknown as PrevRow[]
+    ).map((r) => [r.source_id, r]),
+  );
+
   let inserted = 0;
   let delisted = 0;
   raw.exec("BEGIN");
   try {
+    // Premier relevé d'une liste = base de départ, pas des changements.
+    if (last) logChanges(meta.source, before, entries, versionId, now, delistSkipped);
     for (const e of entries) {
       upsert.run(
         meta.source,
@@ -269,4 +283,94 @@ export function finishIngest(opts: {
   }
 
   return { versionId, inserted, delisted, unchanged: false, delistSkipped };
+}
+
+interface PrevRow {
+  source_id: string;
+  ship_name: string | null;
+  imo: number | null;
+  mmsi: number | null;
+  flag: string | null;
+  regime: string | null;
+  listed_on: number | null;
+  delisted_at: number | null;
+}
+
+const normText = (v: string | number | null) =>
+  v == null ? "" : String(v).normalize("NFKC").replace(/\s+/g, " ").trim().toUpperCase();
+
+// Trop de champs modifiés d'un coup = notre lecture a changé, pas la liste.
+const FIELD_CHANGE_GUARD = 0.1;
+const FIELD_CHANGE_GUARD_MIN = 25;
+
+/** Écrit le diff dans `sanctions_changes`. À appeler avant l'upsert, dans la transaction. */
+function logChanges(
+  source: SanctionsSource,
+  before: Map<string, PrevRow>,
+  entries: SanctionedEntry[],
+  versionId: number,
+  now: number,
+  delistSkipped: boolean,
+) {
+  const ins = db().raw.prepare(
+    `INSERT INTO sanctions_changes
+       (source, source_id, kind, field, before, after, at, version_id,
+        ship_name, imo, mmsi, flag, regime, listed_on)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  );
+  const activeImos = new Set<number>();
+  for (const b of before.values()) if (b.delisted_at == null && b.imo) activeImos.add(b.imo);
+  const newImos = new Set(entries.map((e) => e.imo).filter((x): x is number => !!x));
+  const ids = new Set<string>();
+  const addedImos = new Set<number>();
+  const fieldChanges: Array<() => void> = [];
+
+  for (const e of entries) {
+    if (ids.has(e.sourceId)) continue;
+    ids.add(e.sourceId);
+    const b = before.get(e.sourceId);
+    if (!b || b.delisted_at != null) {
+      // Même navire déjà présent sous un autre numéro de dossier : rien à dire.
+      if (e.imo && (activeImos.has(e.imo) || addedImos.has(e.imo))) continue;
+      if (e.imo) addedImos.add(e.imo);
+      ins.run(
+        source, e.sourceId, b ? "relisted" : "added", null, null, null, now, versionId,
+        e.shipName, e.imo, e.mmsi, e.flag, e.regime, e.listedOn,
+      );
+      continue;
+    }
+    const pairs: Array<[string, string | number | null, string | number | null]> = [
+      ["ship_name", b.ship_name, e.shipName],
+      ["flag", b.flag, e.flag],
+      ["imo", b.imo, e.imo],
+    ];
+    for (const [field, x, y] of pairs) {
+      if (normText(x) === normText(y)) continue;
+      fieldChanges.push(() =>
+        ins.run(
+          source, e.sourceId, "changed", field,
+          x == null ? null : String(x), y == null ? null : String(y), now, versionId,
+          e.shipName, e.imo, e.mmsi, e.flag, e.regime, e.listedOn,
+        ),
+      );
+    }
+  }
+
+  if (fieldChanges.length <= Math.max(FIELD_CHANGE_GUARD_MIN, before.size * FIELD_CHANGE_GUARD)) {
+    for (const f of fieldChanges) f();
+  } else {
+    console.warn(`[sanctions] ${source}: ${fieldChanges.length} field changes ignored (guard)`);
+  }
+
+  if (delistSkipped) return;
+  const removedImos = new Set<number>();
+  for (const b of before.values()) {
+    if (b.delisted_at != null || ids.has(b.source_id)) continue;
+    if (b.imo && (newImos.has(b.imo) || removedImos.has(b.imo))) continue;
+    if (b.imo) removedImos.add(b.imo);
+    ins.run(
+      source, b.source_id, "removed", null, null, null, now, versionId,
+      b.ship_name, b.imo, b.mmsi, b.flag, b.regime, b.listed_on,
+    );
+  }
 }
