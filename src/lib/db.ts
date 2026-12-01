@@ -368,6 +368,10 @@ export interface PruneResult {
   scanned: number;
   /** Plus long blocage de la boucle d'événements, en ms. */
   worstMs: number;
+  /** Détail du pire cas par phase, pour savoir quoi corriger. */
+  worstPickMs: number;
+  worstDelMs: number;
+  worstCommitMs: number;
   fullSweep: boolean;
 }
 
@@ -411,7 +415,10 @@ async function prunePositionsSlices(now: number): Promise<PruneResult> {
      LIMIT ?`,
   );
   const del = raw.prepare(`DELETE FROM positions WHERE rowid = ?`);
-  let size = 100;
+  let size = PRUNE_MIN_ROWS;
+  let worstPickMs = 0;
+  let worstDelMs = 0;
+  let worstCommitMs = 0;
   let removed = 0;
   let scanned = 0;
   let worstMs = 0;
@@ -427,24 +434,42 @@ async function prunePositionsSlices(now: number): Promise<PruneResult> {
       ts: number;
     }>;
     if (rows.length === 0) break;
-    const doomed = rows.filter((r) => r.ts < watchlistCutoff || !watched.has(r.mmsi));
-    if (doomed.length > 0) {
-      raw.exec("BEGIN");
-      try {
-        for (const r of doomed) removed += Number(del.run(r.rid).changes ?? 0);
-        raw.exec("COMMIT");
-      } catch (err) {
-        raw.exec("ROLLBACK");
-        throw err;
+    const tPick = performance.now();
+    worstPickMs = Math.max(worstPickMs, tPick - t0);
+    // Budget vérifié entre deux suppressions : la tranche s'arrête là où elle
+    // en est, le curseur avance d'autant.
+    let done = 0;
+    let inTx = false;
+    try {
+      for (const r of rows) {
+        if (r.ts < watchlistCutoff || !watched.has(r.mmsi)) {
+          if (!inTx) {
+            raw.exec("BEGIN");
+            inTx = true;
+          }
+          removed += Number(del.run(r.rid).changes ?? 0);
+        }
+        done++;
+        if (performance.now() - t0 > PRUNE_SLICE_MS) break;
       }
+      const tDel = performance.now();
+      worstDelMs = Math.max(worstDelMs, tDel - tPick);
+      if (inTx) {
+        raw.exec("COMMIT");
+        inTx = false;
+        worstCommitMs = Math.max(worstCommitMs, performance.now() - tDel);
+      }
+    } catch (err) {
+      if (inTx) raw.exec("ROLLBACK");
+      throw err;
     }
-    scanned += rows.length;
-    const last = rows[rows.length - 1];
+    scanned += done;
+    const last = rows[done - 1];
     floor = last.ts;
     floorRid = last.rid;
     const ms = performance.now() - t0;
     if (ms > worstMs) worstMs = ms;
-    if (rows.length < size) break;
+    if (done === rows.length && rows.length < size) break;
     size = Math.round(
       Math.min(PRUNE_MAX_ROWS, Math.max(PRUNE_MIN_ROWS, size * Math.min(1.5, PRUNE_SLICE_MS / Math.max(ms, 1)))),
     );
@@ -453,7 +478,7 @@ async function prunePositionsSlices(now: number): Promise<PruneResult> {
   raw
     .prepare(`INSERT OR REPLACE INTO maintenance_jobs (name, done_at, detail) VALUES (?, ?, ?)`)
     .run(PRUNE_JOB, fullSweep ? now : job!.done_at, String(Math.max(floor, floorSaved)));
-  return { removed, scanned, worstMs: Math.round(worstMs), fullSweep };
+  return { removed, scanned, worstMs: Math.round(worstMs), worstPickMs: Math.round(worstPickMs), worstDelMs: Math.round(worstDelMs), worstCommitMs: Math.round(worstCommitMs), fullSweep };
 }
 
 export interface LastKnownPositionRow {

@@ -78,7 +78,7 @@ async function runPositionsPrune() {
     const r = await pruneOldPositions();
     if (r && r.removed > 0) {
       console.log(
-        `[db] pruneOldPositions removed=${r.removed} scanned=${r.scanned} in ${Date.now() - t0}ms worst=${r.worstMs}ms${r.fullSweep ? " full" : ""}`,
+        `[db] pruneOldPositions removed=${r.removed} scanned=${r.scanned} in ${Date.now() - t0}ms worst=${r.worstMs}ms (read ${r.worstPickMs}, delete ${r.worstDelMs}, commit ${r.worstCommitMs})${r.fullSweep ? " full" : ""}`,
       );
     }
   } catch (err) {
