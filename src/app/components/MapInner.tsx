@@ -114,6 +114,43 @@ const MAX_PORTCOUNT_ZOOM = 6.5; // pavés compteurs : vue réseau, cachés au zo
 type FC = GeoJSON.FeatureCollection;
 const emptyFC = (): FC => ({ type: "FeatureCollection", features: [] });
 
+/**
+ * Coque du navire sélectionné, à l'échelle (longueur AIS, largeur estimée à
+ * L/6) et orientée au cap, pour le zoom serré. Sans orientation fiable (pas
+ * de cap vrai et navire quasi immobile), pas de coque : le point suffit.
+ */
+function buildHullFC(vessels: Vessel[], mmsi: number | null | undefined): FC {
+  const v = mmsi == null ? undefined : vessels.find((x) => x.mmsi === mmsi);
+  if (!v || !v.lengthM || v.lengthM < 8) return emptyFC();
+  const hdg =
+    v.heading != null && v.heading < 360 ? v.heading : v.sog >= 1 ? v.cog : null;
+  if (hdg == null) return emptyFC();
+  const L = Math.min(v.lengthM, 450);
+  const B = Math.max(L / 6, 4);
+  const h = (hdg * Math.PI) / 180;
+  const mPerDegLat = 111_320;
+  const mPerDegLon = 111_320 * Math.cos((v.latitude * Math.PI) / 180);
+  // (le long de l'axe, en travers) en mètres → [lon, lat]
+  const pt = (a: number, c: number): [number, number] => [
+    v.longitude + (a * Math.sin(h) + c * Math.cos(h)) / mPerDegLon,
+    v.latitude + (a * Math.cos(h) - c * Math.sin(h)) / mPerDegLat,
+  ];
+  const ring = [
+    pt(-L / 2, -B / 2),
+    pt(L / 2 - B * 1.2, -B / 2),
+    pt(L / 2, 0),
+    pt(L / 2 - B * 1.2, B / 2),
+    pt(-L / 2, B / 2),
+    pt(-L / 2, -B / 2),
+  ];
+  return {
+    type: "FeatureCollection",
+    features: [
+      { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [ring] } },
+    ],
+  };
+}
+
 /* Expression MapLibre : couleur par classe de navire. */
 const CLASS_COLOR_EXPR: maplibregl.ExpressionSpecification = [
   "match",
@@ -554,6 +591,7 @@ export default memo(function MapInner({
       map.addSource("chokepoints", { type: "geojson", data: emptyFC() });
       map.addSource("trails", { type: "geojson", data: emptyFC() });
       map.addSource("seltrack", { type: "geojson", data: emptyFC() });
+      map.addSource("selhull", { type: "geojson", data: buildHullFC(d.vessels, d.selectedMmsi) });
       map.addSource("sar", { type: "geojson", data: emptyFC() });
       map.addSource("portcounts", {
         type: "geojson",
@@ -684,6 +722,21 @@ export default memo(function MapInner({
           "circle-stroke-width": 0.6,
           "circle-stroke-opacity": ["*", ["get", "op"], 0.7],
         },
+      });
+      // coque à l'échelle du navire sélectionné (zoom serré seulement)
+      map.addLayer({
+        id: "selhull-fill",
+        type: "fill",
+        source: "selhull",
+        minzoom: 13.5,
+        paint: { "fill-color": "#38bdf8", "fill-opacity": 0.28 },
+      });
+      map.addLayer({
+        id: "selhull-line",
+        type: "line",
+        source: "selhull",
+        minzoom: 13.5,
+        paint: { "line-color": "#7dd3fc", "line-width": 1.6 },
       });
       // navire sélectionné (surbrillance)
       map.addLayer({
@@ -892,6 +945,10 @@ export default memo(function MapInner({
   useEffect(() => {
     setData("vessels", buildVesselsFC(vessels, highlightedMmsis));
   }, [vessels, highlightedMmsis]);
+
+  useEffect(() => {
+    setData("selhull", buildHullFC(vessels, selectedMmsi));
+  }, [vessels, selectedMmsi]);
 
   useEffect(() => {
     setData("portcounts", buildPortCountsFC(portCounts));
