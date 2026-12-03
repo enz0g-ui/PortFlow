@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/context";
+import type { VesselPreview } from "@/lib/preview";
+import { loadVesselPreview } from "./VesselHover";
 
 /**
  * Workspace « tout sur un écran » (maquette Claude Design v2, 14/07/2026) :
@@ -60,6 +63,7 @@ export function WorkspaceRail({ portId }: { portId: string }) {
 export interface ContextVessel {
   mmsi: number;
   name?: string;
+  destination?: string;
   cargoClass?: string;
   sog: number;
   state: string;
@@ -94,6 +98,71 @@ function fmtEta(ts?: number | null): string {
   });
 }
 
+/* Verdict conformité + comptes 30 jours, chacun ouvrant la section de la
+   fiche Brief correspondante. Monté avec key=mmsi : l'état repart de zéro à
+   chaque navire. */
+const VERDICT_CLS: Record<VesselPreview["exposure"], string> = {
+  listed: "border-rose-400/40 bg-rose-400/10 text-rose-200",
+  exposed: "border-amber-400/40 bg-amber-400/10 text-amber-100",
+  clear: "border-emerald-400/30 bg-emerald-400/5 text-emerald-200",
+  service: "border-slate-700 bg-slate-800/60 text-slate-300",
+  unassessed: "border-slate-700 bg-slate-800/60 text-slate-300",
+};
+
+function VesselIntel({ mmsi }: { mmsi: number }) {
+  const { t } = useI18n();
+  const [data, setData] = useState<VesselPreview | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    void loadVesselPreview(mmsi).then((v) => live && setData(v));
+    return () => {
+      live = false;
+    };
+  }, [mmsi]);
+  const base = `/brief/vessel/${mmsi}`;
+  if (data === undefined)
+    return <div className="mt-3 h-[62px] animate-pulse rounded-md bg-slate-800/40" />;
+  if (data === null) return null;
+  const cells: Array<[string, number, string]> = [
+    [t("ws.intel.contacts"), data.last30.contacts, "#connections"],
+    [t("ws.intel.transfers"), data.last30.transfers, "#connections"],
+    [t("ws.intel.gaps"), data.last30.dark, "#timeline"],
+  ];
+  return (
+    <div className="mt-3 space-y-2">
+      <Link
+        href={base}
+        className={`flex items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-[11.5px] transition-colors hover:brightness-125 ${VERDICT_CLS[data.exposure]}`}
+      >
+        <span className="font-semibold">
+          {t(`ws.intel.v.${data.exposure}`)}
+          {data.exposure === "exposed" && data.listedContacts
+            ? ` · ${t("ws.intel.metListed", { n: data.listedContacts })}`
+            : ""}
+        </span>
+        <span className="font-mono text-[10px] opacity-80">
+          {data.lists.length ? data.lists.map((l) => l.toUpperCase()).join(" · ") : t("ws.intel.check")} →
+        </span>
+      </Link>
+      <div className="grid grid-cols-3 gap-1.5">
+        {cells.map(([label, n, hash]) => (
+          <Link
+            key={label}
+            href={`${base}${hash}`}
+            className="rounded-md border border-slate-800 bg-slate-950/40 px-2 py-1.5 transition-colors hover:border-sky-700 hover:bg-sky-500/5"
+          >
+            <div className={`font-mono text-[14px] font-semibold tabular-nums ${n ? "text-slate-100" : "text-slate-600"}`}>
+              {n}
+            </div>
+            <div className="truncate text-[9.5px] text-slate-500">{label}</div>
+          </Link>
+        ))}
+      </div>
+      <div className="text-right font-mono text-[9px] text-slate-600">{t("ws.intel.window")}</div>
+    </div>
+  );
+}
+
 export function ContextPanel({
   vessel,
   voyage,
@@ -107,6 +176,8 @@ export function ContextPanel({
   onOpenDetail,
   onClear,
   onFocus,
+  bookmarked,
+  onToggleBookmark,
 }: {
   vessel: ContextVessel | null;
   voyage: ContextVoyage | null;
@@ -121,6 +192,9 @@ export function ContextPanel({
   onClear: () => void;
   /** Zoomer de nouveau sur le navire (après avoir déplacé la carte). */
   onFocus?: () => void;
+  /** Ma flotte : absent si le compte n'y a pas accès. */
+  bookmarked?: boolean;
+  onToggleBookmark?: () => void;
 }) {
   const { t } = useI18n();
   const deltaH =
@@ -199,7 +273,10 @@ export function ContextPanel({
           <div className="mt-0.5 font-mono text-[10.5px] text-slate-500">
             MMSI {vessel.mmsi} · {vessel.cargoClass ?? "—"} · {vessel.state}
             {vessel.zone ? ` · ${vessel.zone}` : ""}
+            {vessel.destination ? ` · → ${vessel.destination}` : ""}
           </div>
+
+          <VesselIntel key={vessel.mmsi} mmsi={vessel.mmsi} />
 
           {progress != null ? (
             <div className="mt-3.5">
@@ -256,12 +333,36 @@ export function ContextPanel({
                 </b>
               </span>
             ) : null}
-            <button
-              onClick={onOpenDetail}
-              className="ml-auto font-sans text-[11px] font-semibold text-sky-400 hover:text-sky-300"
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            <Link
+              href={`/brief/vessel/${vessel.mmsi}`}
+              className="flex-1 rounded-md bg-sky-500 px-2.5 py-1.5 text-center text-[11.5px] font-semibold text-slate-950 hover:bg-sky-400"
             >
-              {t("ws.fullProfile")}
+              {t("bridge.openRecord")} →
+            </Link>
+            <button
+              type="button"
+              onClick={onOpenDetail}
+              className="rounded-md border border-slate-700 px-2.5 py-1.5 text-[11.5px] font-medium text-slate-200 hover:border-sky-600 hover:text-sky-200"
+            >
+              {t("ws.aisDetails")}
             </button>
+            {onToggleBookmark ? (
+              <button
+                type="button"
+                onClick={onToggleBookmark}
+                aria-pressed={!!bookmarked}
+                className={`rounded-md border px-2.5 py-1.5 text-[11.5px] font-medium ${
+                  bookmarked
+                    ? "border-amber-400/50 bg-amber-400/10 text-amber-200"
+                    : "border-slate-700 text-slate-200 hover:border-amber-400/50 hover:text-amber-200"
+                }`}
+              >
+                {bookmarked ? `★ ${t("ws.inFleet")}` : `☆ ${t("ws.addFleet")}`}
+              </button>
+            ) : null}
           </div>
         </div>
       ) : (

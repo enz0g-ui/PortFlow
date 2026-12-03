@@ -21,7 +21,7 @@ const CLOSE_DELAY = 180;
 const CARD_W = 300;
 const memo = new Map<number, Promise<VesselPreview | null>>();
 
-function load(mmsi: number): Promise<VesselPreview | null> {
+export function loadVesselPreview(mmsi: number): Promise<VesselPreview | null> {
   let p = memo.get(mmsi);
   if (!p) {
     p = fetch(`/api/preview/vessel/${mmsi}`)
@@ -171,7 +171,7 @@ export function VesselHover({
   };
 
   const fetchData = useCallback(() => {
-    void load(mmsi).then((v) => {
+    void loadVesselPreview(mmsi).then((v) => {
       setData(v);
       setFailed(!v);
     });

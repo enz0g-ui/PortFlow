@@ -85,10 +85,10 @@ interface Props {
    pas d'un pitch caméra. Nord en haut. */
 const PITCH = 0;
 const BEARING = 0;
-// Zoom d'un navire qu'on vient de choisir : vue serrée, quelques centaines de
-// mètres autour de lui. Passer d'un navire à l'autre se fait en vol (flyTo) :
+// Zoom d'un navire qu'on vient de choisir : vue serrée sur le bassin ou le
+// chenal où il se trouve (réglé avec Laurent le 03/12). Passer d'un navire à l'autre se fait en vol (flyTo) :
 // dézoom puis zoom sur le nouveau, pour garder le repère du trajet.
-const FOCUS_ZOOM = 17;
+const FOCUS_ZOOM = 15;
 const fly = (map: maplibregl.Map, lon: number, lat: number) =>
   map.flyTo({
     center: [lon, lat],

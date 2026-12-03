@@ -1844,6 +1844,12 @@ export default function Dashboard({
           onSelectMmsi={setSelectedMmsi}
           onOpenDetail={() => setDetailOpen(true)}
           onClear={() => setSelectedMmsi(null)}
+          bookmarked={contextVessel ? bookmarkedMmsis.has(contextVessel.mmsi) : false}
+          onToggleBookmark={
+            contextVessel && vesselBookmarksEnabled
+              ? () => toggleVesselBookmark(contextVessel.mmsi)
+              : undefined
+          }
           onFocus={
             contextVessel
               ? () =>
