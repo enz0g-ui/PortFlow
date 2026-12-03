@@ -1745,9 +1745,10 @@ export default function Dashboard({
         </section>
       ) : null}
 
-      {/* Rangée bornée à la hauteur disponible : la colonne de droite défile
-          à l'intérieur au lieu d'étirer la carte au-delà de l'écran. */}
-      <div className="grid min-h-0 flex-1 border-t border-slate-800 lg:grid-cols-[minmax(0,1fr)_minmax(360px,430px)] lg:grid-rows-[minmax(0,1fr)]">
+      {/* Hauteur de la carte bornée à l'écran (avant : elle suivait la hauteur
+          de la colonne de droite, qui l'étirait au-delà). La colonne défile
+          à l'intérieur. */}
+      <div className="grid min-h-0 flex-1 border-t border-slate-800 lg:h-[clamp(560px,calc(100dvh-7.5rem),980px)] lg:flex-none lg:grid-cols-[minmax(0,1fr)_minmax(360px,430px)] lg:grid-rows-[minmax(0,1fr)]">
       <section className="flex flex-col lg:h-full lg:min-h-0">
         {/* Mobile: the map is on-demand (numbers first on a phone). The
             toggle is invisible on lg+ where the map always mounts. */}
