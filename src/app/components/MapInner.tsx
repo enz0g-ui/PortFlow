@@ -85,9 +85,21 @@ interface Props {
    pas d'un pitch caméra. Nord en haut. */
 const PITCH = 0;
 const BEARING = 0;
-// Zoom d'un navire qu'on vient de choisir : assez près pour le distinguer de
-// ses voisins au mouillage, jamais de dézoom si l'on est déjà plus près.
-const FOCUS_ZOOM = 12.5;
+// Zoom d'un navire qu'on vient de choisir : vue serrée, quelques centaines de
+// mètres autour de lui. Passer d'un navire à l'autre se fait en vol (flyTo) :
+// dézoom puis zoom sur le nouveau, pour garder le repère du trajet.
+const FOCUS_ZOOM = 17;
+const fly = (map: maplibregl.Map, lon: number, lat: number) =>
+  map.flyTo({
+    center: [lon, lat],
+    zoom: FOCUS_ZOOM,
+    pitch: PITCH,
+    bearing: BEARING,
+    curve: 1.6,
+    speed: 1.4,
+    maxDuration: 3000,
+    essential: true,
+  });
 
 /* Vue d'accueil : globe dézoomé où la courbure de la sphère est visible,
    centré sur l'Europe. L'utilisateur zoome ensuite sur le port (bouton
@@ -767,13 +779,7 @@ export default memo(function MapInner({
         // Après l'ajustement initial sur le port, sinon il l'écraserait.
         window.setTimeout(() => {
           if (pending.mark !== false) markFocus(map, pending.lon, pending.lat);
-          map.easeTo({
-            center: [pending.lon, pending.lat],
-            zoom: Math.max(map.getZoom(), FOCUS_ZOOM),
-            pitch: PITCH,
-            bearing: BEARING,
-            duration: 900,
-          });
+          fly(map, pending.lon, pending.lat);
         }, 900);
       }
 
@@ -960,13 +966,7 @@ export default memo(function MapInner({
     if (!map || !readyRef.current || selectedMmsi == null) return;
     const v = vessels.find((x) => x.mmsi === selectedMmsi);
     if (!v) return;
-    map.easeTo({
-      center: [v.longitude, v.latitude],
-      zoom: Math.max(map.getZoom(), FOCUS_ZOOM),
-      pitch: PITCH,
-      bearing: BEARING,
-      duration: 800,
-    });
+    fly(map, v.longitude, v.latitude);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedMmsi]);
 
@@ -975,13 +975,7 @@ export default memo(function MapInner({
     const map = mapRef.current;
     if (!map || !readyRef.current || !panTo) return;
     if (panTo.mark !== false) markFocus(map, panTo.lon, panTo.lat);
-    map.easeTo({
-      center: [panTo.lon, panTo.lat],
-      zoom: Math.max(map.getZoom(), FOCUS_ZOOM),
-      pitch: PITCH,
-      bearing: BEARING,
-      duration: 700,
-    });
+    fly(map, panTo.lon, panTo.lat);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [panTo?.tick]);
 
