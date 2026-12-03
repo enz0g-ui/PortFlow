@@ -96,10 +96,14 @@ export function Network({
   net,
   trail = [],
   query = "",
+  preview = false,
 }: {
   net: Net;
   trail?: number[];
   query?: string;
+  /** Aperçu (landing) : dessin seul, sans liens ni info-bulles, pour être
+      enveloppé dans un seul lien vers la fiche. */
+  preview?: boolean;
 }) {
   const nodes = layout(net);
   const pos = new Map(nodes.map((n) => [n.id, n]));
@@ -133,10 +137,10 @@ export function Network({
 
   return (
     <div className="overflow-hidden rounded-md border border-slate-800 bg-[radial-gradient(ellipse_at_center,#0d1726_0%,#070b12_70%)]">
-      <style>{css + portCss}</style>
+      {preview ? null : <style>{css + portCss}</style>}
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="hidden h-auto w-full sm:block"
+        className={preview ? "h-auto w-full" : "hidden h-auto w-full sm:block"}
         role="img"
         aria-label="Network of ships met at sea and ports called"
       >
@@ -181,7 +185,31 @@ export function Network({
               }
             />
           );
-          if (!e.pair) return <g key={`${e.from}-${e.to}`}>{line}</g>;
+          const weightLabel = (
+            <>
+                {b.ring === 1 && e.weight > 1 ? (
+                  <text
+                    className="pfl"
+                    style={{ animationDelay: "1s" }}
+                    x={(a.x + b.x) / 2}
+                    y={(a.y + b.y) / 2 - 5}
+                    textAnchor="middle"
+                    fontSize="11"
+                    fill="#8ba1bf"
+                    fontFamily="monospace"
+                  >
+                    {e.weight}×
+                  </text>
+                ) : null}
+            </>
+          );
+          if (!e.pair || preview)
+            return (
+              <g key={`${e.from}-${e.to}`}>
+                {line}
+                {weightLabel}
+              </g>
+            );
           return (
             <a key={`${e.from}-${e.to}`} href={`/brief/contact/${e.pair[0]}/${e.pair[1]}`} className="pfea">
               <title>
@@ -189,27 +217,14 @@ export function Network({
               </title>
               <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="transparent" strokeWidth={14} />
               {line}
-              {b.ring === 1 && e.weight > 1 ? (
-                <text
-                  className="pfl"
-                  style={{ animationDelay: "1s" }}
-                  x={(a.x + b.x) / 2}
-                  y={(a.y + b.y) / 2 - 5}
-                  textAnchor="middle"
-                  fontSize="11"
-                  fill="#8ba1bf"
-                  fontFamily="monospace"
-                >
-                  {e.weight}×
-                </text>
-              ) : null}
+              {weightLabel}
             </a>
           );
         })}
 
         {/* Nœuds */}
         {nodes.map((n, i) => {
-          const link = hrefOf(n);
+          const link = preview ? null : hrefOf(n);
           const delay = n.ring === 0 ? 0 : n.ring === 1 ? 0.35 + i * 0.05 : 1.1 + i * 0.03;
           const dim = !n.identified && !n.sanctioned;
           const fill =
@@ -282,7 +297,7 @@ export function Network({
         })}
 
         {/* Info-bulles (au-dessus de tout) */}
-        {nodes.map((n) => {
+        {preview ? null : nodes.map((n) => {
           const lines = tipLines(n);
           const w = Math.max(...lines.map((l) => l.length)) * 6.6 + 20;
           const h = lines.length * 16 + 12;
@@ -309,6 +324,7 @@ export function Network({
       </svg>
 
       {/* Mobile : liste hiérarchique à la place de la toile */}
+      {preview ? null : (
       <ul className="divide-y divide-slate-800/80 sm:hidden">
         {ring1.map((n) => (
           <li key={n.id} className="px-4 py-2.5">
@@ -337,6 +353,7 @@ export function Network({
           <li className="px-4 py-3 text-sm text-slate-500">No contact at sea recorded.</li>
         ) : null}
       </ul>
+      )}
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-slate-800 px-4 py-2 text-xs text-slate-400">
         <span className="flex items-center gap-1.5">
@@ -368,7 +385,9 @@ export function Network({
           <span>{net.portHidden} same-port contacts left out (ships moored at the same terminal)</span>
         ) : null}
         {net.serviceHidden > 0 ? <span>{net.serviceHidden} tugs / pilots / service craft left out</span> : null}
-        <span className="ml-auto text-sky-300">Click a ship to centre it · click a line for the evidence</span>
+        {preview ? null : (
+          <span className="ml-auto text-sky-300">Click a ship to centre it · click a line for the evidence</span>
+        )}
       </div>
     </div>
   );

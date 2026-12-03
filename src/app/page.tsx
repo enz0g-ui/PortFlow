@@ -11,7 +11,7 @@ import { TickerBar } from "./components/TickerBar";
 import { ScreenBox } from "./brief/ScreenBox";
 import { peekBrief } from "@/lib/brief";
 import { screenExamples } from "@/lib/screen";
-import { getFeaturedNetwork, UNLISTED_LABEL } from "@/lib/featured-network";
+import { getFeaturedNetwork } from "@/lib/featured-network";
 import { Network } from "./brief/Network";
 
 // Problem-oriented title — captures intent searches ("tanker ETA prediction",
@@ -68,7 +68,6 @@ export default async function Home({
   const cached = peekBrief("30d");
   const examples = cached ? screenExamples(cached.events.filter((e) => e.kind === "sts")) : [];
   const featured = getFeaturedNetwork();
-  const LIST_NAME: Record<string, string> = { ofac: "OFAC", uksl: "UK", un_sc: "UN", eu_vessels: "EU", eu: "EU" };
 
   return (
     <main className="flex-1 bg-slate-950 text-slate-100">
@@ -183,8 +182,9 @@ export default async function Home({
         </section>
       </div>
 
-      {/* Toile réelle d'un navire listé : ce que le check montre au-delà de la
-          liste. Landing indexée : les navires non listés ne sont pas nommés. */}
+      {/* Aperçu cliquable d'une vraie toile de relations (la plus fournie des
+          90 derniers jours). Landing indexée : navires non listés anonymisés
+          (type · pavillon), seuls les listés sont nommés. */}
       {featured ? (
         <section className="border-t border-slate-800">
           <div className="mx-auto max-w-6xl px-6 py-16">
@@ -193,37 +193,48 @@ export default async function Home({
             </div>
             <div className="mb-8 grid gap-6 lg:grid-cols-[1fr_340px] lg:items-end">
               <h2 className="max-w-3xl text-2xl font-semibold tracking-[-0.02em] sm:text-[32px] sm:leading-[1.15]">
-                <span className="text-rose-300">{featured.centerName}</span> is on the{" "}
-                {featured.lists.map((l) => LIST_NAME[l] ?? l.toUpperCase()).join(" / ")} list.
+                {featured.centerListed ? (
+                  <>
+                    <span className="text-rose-300">{featured.centerLabel}</span>, a listed ship:{" "}
+                  </>
+                ) : (
+                  "One ship, "
+                )}
+                {featured.shipsMet} ships met at sea.
                 <span className="block text-slate-400">
-                  Here are the {featured.shipsMet} ships it met at sea, and who they met next.
+                  {featured.secondRing > 0
+                    ? `And ${featured.secondRing} more one step further.`
+                    : "Each one with its evidence."}
                 </span>
               </h2>
               <p className="text-[13.5px] leading-relaxed text-slate-400">
-                A list check stops at the first name. The exposure is in the second circle:
-                ships that sat alongside a listed tanker, then went on to meet others.
+                A list check stops at the first name. Exposure travels through ships that sat
+                alongside each other, then met others.
                 {featured.transfers > 0
                   ? ` ${featured.transfers} of these links look like cargo transfers.`
                   : ""}{" "}
-                Ships not on a list are not named here; their records are one click away.
+                Ships not on a sanctions list are shown by type and flag only.
               </p>
             </div>
-            <Network net={featured.net} />
+            <Link
+              href={`/brief/vessel/${featured.centerMmsi}#connections`}
+              className="group relative block rounded-md outline-offset-4 transition-[box-shadow] hover:shadow-[0_0_0_1px_rgba(56,189,248,0.45),0_20px_60px_-20px_rgba(56,189,248,0.35)]"
+              aria-label="Open the full record and its relationship web"
+            >
+              <Network net={featured.net} preview />
+              <span className="pointer-events-none absolute right-4 top-4 rounded-md border border-sky-500/50 bg-slate-950/85 px-3 py-1.5 text-[12.5px] font-semibold text-sky-200 opacity-90 backdrop-blur transition-opacity group-hover:opacity-100 group-hover:border-sky-400">
+                Open the full record →
+              </span>
+            </Link>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
-                href={`/brief/vessel/${featured.centerMmsi}`}
+                href="/sanctions-check"
                 className="rounded bg-sky-500 px-5 py-2.5 text-center text-sm font-semibold text-[#06121d] hover:bg-sky-400"
               >
-                Open the full record →
-              </Link>
-              <Link
-                href="/sanctions-check"
-                className="rounded border border-slate-700 px-5 py-2.5 text-center text-sm font-medium text-slate-100 hover:border-sky-500"
-              >
-                Check your own ships
+                Map your own ships
               </Link>
               <span className="font-mono text-[11px] text-slate-600 sm:ml-auto">
-                &ldquo;{UNLISTED_LABEL}&rdquo; = not on OFAC, UK, UN or EU lists today
+                Real data, refreshed every 30 minutes · named only when listed
               </span>
             </div>
           </div>
