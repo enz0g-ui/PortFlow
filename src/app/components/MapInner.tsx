@@ -471,6 +471,9 @@ export default memo(function MapInner({
   const readyRef = useRef(false);
   const popupRef = useRef<maplibregl.Popup | null>(null);
   const onSelectRef = useRef(onSelect);
+  // Demande de centrage arrivée avant que la carte soit prête (lien « See live »).
+  const panToRef = useRef(panTo);
+  panToRef.current = panTo;
   onSelectRef.current = onSelect;
   const onSelectPortRef = useRef(onSelectPort);
   onSelectPortRef.current = onSelectPort;
@@ -743,6 +746,20 @@ export default memo(function MapInner({
       });
 
       readyRef.current = true;
+
+      const pending = panToRef.current;
+      if (pending && Date.now() - pending.tick < 60_000) {
+        // Après l'ajustement initial sur le port, sinon il l'écraserait.
+        window.setTimeout(() => {
+          map.easeTo({
+            center: [pending.lon, pending.lat],
+            zoom: Math.max(map.getZoom(), 9),
+            pitch: PITCH,
+            bearing: BEARING,
+            duration: 900,
+          });
+        }, 900);
+      }
 
       // hydrate les sources qui démarrent vides mais dont les données peuvent
       // déjà être arrivées avant que le style soit prêt (mêmes valeurs courantes).
