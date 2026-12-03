@@ -470,6 +470,18 @@ export default memo(function MapInner({
   const mapRef = useRef<MLMap | null>(null);
   const readyRef = useRef(false);
   const popupRef = useRef<maplibregl.Popup | null>(null);
+  // Repère de la dernière position demandée : le navire peut être hors du
+  // port affiché, donc absent des points de la carte.
+  const focusRef = useRef<maplibregl.Marker | null>(null);
+  const markFocus = (map: maplibregl.Map, lon: number, lat: number) => {
+    if (!focusRef.current) {
+      const el = document.createElement("div");
+      el.className = "pf-focus-mark";
+      el.innerHTML = "<span></span><span></span>";
+      focusRef.current = new maplibregl.Marker({ element: el });
+    }
+    focusRef.current.setLngLat([lon, lat]).addTo(map);
+  };
   const onSelectRef = useRef(onSelect);
   // Demande de centrage arrivée avant que la carte soit prête (lien « See live »).
   const panToRef = useRef(panTo);
@@ -751,6 +763,7 @@ export default memo(function MapInner({
       if (pending && Date.now() - pending.tick < 60_000) {
         // Après l'ajustement initial sur le port, sinon il l'écraserait.
         window.setTimeout(() => {
+          markFocus(map, pending.lon, pending.lat);
           map.easeTo({
             center: [pending.lon, pending.lat],
             zoom: Math.max(map.getZoom(), 9),
@@ -958,6 +971,7 @@ export default memo(function MapInner({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current || !panTo) return;
+    markFocus(map, panTo.lon, panTo.lat);
     map.easeTo({
       center: [panTo.lon, panTo.lat],
       zoom: Math.max(map.getZoom(), 9),

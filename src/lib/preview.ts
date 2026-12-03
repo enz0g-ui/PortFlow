@@ -18,7 +18,14 @@ export interface VesselPreview {
   exposure: Exposure;
   lists: string[];
   listedContacts: number;
-  lastSeen: { ts: number; place: string; lat: number | null; lon: number | null; sog: number | null } | null;
+  lastSeen: {
+    ts: number;
+    place: string;
+    portId: string | null;
+    lat: number | null;
+    lon: number | null;
+    sog: number | null;
+  } | null;
   last30: { contacts: number; transfers: number; dark: number };
 }
 
@@ -45,7 +52,7 @@ export function getVesselPreview(mmsi: number, now = Date.now()): VesselPreview 
       lists: [...new Set(ref.sanctions.map((s) => s.list))].sort(),
       listedContacts: ref.listedContacts.length,
       lastSeen: ls
-        ? { ts: ls.ts, place: ls.place.label, lat: ls.place.lat ?? null, lon: ls.place.lon ?? null, sog: ls.sog }
+        ? { ts: ls.ts, place: ls.place.label, portId: ls.place.portId ?? null, lat: ls.place.lat ?? null, lon: ls.place.lon ?? null, sog: ls.sog }
         : null,
       last30: {
         contacts: recent.counts.contacts,
