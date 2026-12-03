@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArriveBeacon } from "../../../components/Beacons";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -395,6 +396,7 @@ export default async function VesselRecordPage({
           <UnlockCard id="history" mmsi={mmsi} title={unlockTitle} lines={unlockLines} strong />
         ) : null}
         <SinceLastVisit mmsi={mmsi} events={sinceEvents} routine={sinceRoutine} />
+        {sp.src === "lw" ? <ArriveBeacon ev="land.web_arrive" mmsi={mmsi} /> : null}
         <NextSteps mmsi={mmsi} steps={steps} />
         {hidden && !unlockStrong ? (
           <UnlockCard id="history" mmsi={mmsi} title={unlockTitle} lines={unlockLines} />

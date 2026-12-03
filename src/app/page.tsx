@@ -13,6 +13,7 @@ import { peekBrief } from "@/lib/brief";
 import { screenExamples } from "@/lib/screen";
 import { getFeaturedNetwork } from "@/lib/featured-network";
 import { Network } from "./brief/Network";
+import { Beacons } from "./components/Beacons";
 
 // Problem-oriented title — captures intent searches ("tanker ETA prediction",
 // "port congestion"), not just the brand name. Layout appends "· Port Flow".
@@ -71,6 +72,7 @@ export default async function Home({
 
   return (
     <main className="flex-1 bg-slate-950 text-slate-100">
+      <Beacons view="land.view" />
       {/* Nav */}
       <header className="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3">
@@ -143,10 +145,12 @@ export default async function Home({
             broadcasts a different name than the one on the list — with the evidence.
           </p>
           <div className="mt-7 max-w-2xl rounded-lg border border-slate-700/80 bg-slate-950/80 p-4 backdrop-blur">
-            <ScreenBox examples={examples} />
+            <div data-ev="land.screen" data-ev-on="submit" className="contents">
+              <ScreenBox examples={examples} />
+            </div>
           </div>
           <p className="mt-4 font-mono text-[11.5px] text-slate-600">
-            <Link href="/brief" className="text-sky-500 hover:text-sky-300">
+            <Link href="/brief" data-ev="land.brief" className="text-sky-500 hover:text-sky-300">
               today&apos;s compliance briefing →
             </Link>{" "}
             ·{" "}
@@ -186,7 +190,7 @@ export default async function Home({
           90 derniers jours). Landing indexée : navires non listés anonymisés
           (type · pavillon), seuls les listés sont nommés. */}
       {featured ? (
-        <section className="border-t border-slate-800">
+        <section className="border-t border-slate-800" data-ev-view="land.web_view" data-ev-m={featured.centerMmsi}>
           <div className="mx-auto max-w-6xl px-6 py-16">
             <div className="mb-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-sky-500">
               Live from our AIS · last {featured.days} days
@@ -217,7 +221,9 @@ export default async function Home({
               </p>
             </div>
             <Link
-              href={`/brief/vessel/${featured.centerMmsi}#connections`}
+              href={`/brief/vessel/${featured.centerMmsi}?src=lw#connections`}
+              data-ev="land.web_click"
+              data-ev-m={featured.centerMmsi}
               className="group relative block rounded-md outline-offset-4 transition-[box-shadow] hover:shadow-[0_0_0_1px_rgba(56,189,248,0.45),0_20px_60px_-20px_rgba(56,189,248,0.35)]"
               aria-label="Open the full record and its relationship web"
             >
@@ -229,6 +235,7 @@ export default async function Home({
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href="/sanctions-check"
+                data-ev="land.web_cta"
                 className="rounded bg-sky-500 px-5 py-2.5 text-center text-sm font-semibold text-[#06121d] hover:bg-sky-400"
               >
                 Map your own ships
@@ -259,7 +266,7 @@ export default async function Home({
             Predicted ETAs, live congestion and chokepoint alerts, on one desk.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="[&>button]:!bg-sky-500 [&>button]:!text-[#06121d] [&>button]:px-6 [&>button]:py-3 [&>button]:text-base [&>button]:font-semibold hover:[&>button]:!bg-sky-400">
+            <div data-ev="land.demo" className="[&>button]:!bg-sky-500 [&>button]:!text-[#06121d] [&>button]:px-6 [&>button]:py-3 [&>button]:text-base [&>button]:font-semibold hover:[&>button]:!bg-sky-400">
               <DemoButton />
             </div>
             <Link
@@ -429,7 +436,7 @@ export default async function Home({
               No signup, no card. A 15-minute Professional-tier session,
               instantly.
             </p>
-            <div className="[&>button]:!bg-sky-500 [&>button]:!text-[#06121d] [&>button]:px-6 [&>button]:py-3 [&>button]:text-base [&>button]:font-semibold hover:[&>button]:!bg-sky-400 self-start">
+            <div data-ev="land.demo" className="[&>button]:!bg-sky-500 [&>button]:!text-[#06121d] [&>button]:px-6 [&>button]:py-3 [&>button]:text-base [&>button]:font-semibold hover:[&>button]:!bg-sky-400 self-start">
               <DemoButton />
             </div>
           </div>
