@@ -106,6 +106,7 @@ export function ContextPanel({
   onSelectMmsi,
   onOpenDetail,
   onClear,
+  onFocus,
 }: {
   vessel: ContextVessel | null;
   voyage: ContextVoyage | null;
@@ -118,6 +119,8 @@ export function ContextPanel({
   onSelectMmsi: (mmsi: number) => void;
   onOpenDetail: () => void;
   onClear: () => void;
+  /** Zoomer de nouveau sur le navire (après avoir déplacé la carte). */
+  onFocus?: () => void;
 }) {
   const { t } = useI18n();
   const deltaH =
@@ -154,9 +157,20 @@ export function ContextPanel({
       {vessel ? (
         <div className="flex-none border-b border-slate-800 p-4">
           <div className="flex items-baseline gap-2.5">
-            <span className="truncate text-[17px] font-bold tracking-tight text-slate-100">
-              {vessel.name ?? `MMSI ${vessel.mmsi}`}
-            </span>
+            <button
+              type="button"
+              onClick={onFocus}
+              disabled={!onFocus}
+              title={t("ws.zoomTo")}
+              className="group flex min-w-0 items-baseline gap-1.5 text-left"
+            >
+              <span className="truncate text-[17px] font-bold tracking-tight text-slate-100 group-hover:text-sky-300">
+                {vessel.name ?? `MMSI ${vessel.mmsi}`}
+              </span>
+              <span aria-hidden className="flex-none text-[13px] text-sky-500/70 group-hover:text-sky-300">
+                ⌖
+              </span>
+            </button>
             <span
               className={`flex-none rounded border px-2 py-0.5 font-mono text-[9px] font-semibold ${
                 vessel.sanctioned

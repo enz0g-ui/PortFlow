@@ -76,7 +76,7 @@ interface Props {
   sarDetections?: SarDetection[];
   resetTick?: number;
   trails?: Record<string, Array<[number, number, number]>>;
-  panTo?: { lat: number; lon: number; tick: number };
+  panTo?: { lat: number; lon: number; tick: number; mark?: boolean };
   portCounts?: PortCount[];
   onSelectPort?: (id: string) => void;
 }
@@ -85,6 +85,9 @@ interface Props {
    pas d'un pitch caméra. Nord en haut. */
 const PITCH = 0;
 const BEARING = 0;
+// Zoom d'un navire qu'on vient de choisir : assez près pour le distinguer de
+// ses voisins au mouillage, jamais de dézoom si l'on est déjà plus près.
+const FOCUS_ZOOM = 12.5;
 
 /* Vue d'accueil : globe dézoomé où la courbure de la sphère est visible,
    centré sur l'Europe. L'utilisateur zoome ensuite sur le port (bouton
@@ -763,10 +766,10 @@ export default memo(function MapInner({
       if (pending && Date.now() - pending.tick < 60_000) {
         // Après l'ajustement initial sur le port, sinon il l'écraserait.
         window.setTimeout(() => {
-          markFocus(map, pending.lon, pending.lat);
+          if (pending.mark !== false) markFocus(map, pending.lon, pending.lat);
           map.easeTo({
             center: [pending.lon, pending.lat],
-            zoom: Math.max(map.getZoom(), 9),
+            zoom: Math.max(map.getZoom(), FOCUS_ZOOM),
             pitch: PITCH,
             bearing: BEARING,
             duration: 900,
@@ -950,19 +953,19 @@ export default memo(function MapInner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [portKey, resetTick]);
 
-  // recentrage sur navire sélectionné (garde le pitch)
+  // zoom sur le navire sélectionné (clic carte, liste, flux risque), y compris
+  // en vue monde
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !readyRef.current || selectedMmsi == null || portKey === "__world__") return;
+    if (!map || !readyRef.current || selectedMmsi == null) return;
     const v = vessels.find((x) => x.mmsi === selectedMmsi);
     if (!v) return;
-    const z = Math.max(map.getZoom(), 8);
     map.easeTo({
       center: [v.longitude, v.latitude],
-      zoom: z,
+      zoom: Math.max(map.getZoom(), FOCUS_ZOOM),
       pitch: PITCH,
       bearing: BEARING,
-      duration: 500,
+      duration: 800,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedMmsi]);
@@ -971,10 +974,10 @@ export default memo(function MapInner({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current || !panTo) return;
-    markFocus(map, panTo.lon, panTo.lat);
+    if (panTo.mark !== false) markFocus(map, panTo.lon, panTo.lat);
     map.easeTo({
       center: [panTo.lon, panTo.lat],
-      zoom: Math.max(map.getZoom(), 9),
+      zoom: Math.max(map.getZoom(), FOCUS_ZOOM),
       pitch: PITCH,
       bearing: BEARING,
       duration: 700,

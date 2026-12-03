@@ -27,7 +27,7 @@ interface Props {
   highlightedMmsis?: Set<number>;
   sarDetections?: SarDetection[];
   trails?: Record<string, Array<[number, number, number]>>;
-  panTo?: { lat: number; lon: number; tick: number };
+  panTo?: { lat: number; lon: number; tick: number; mark?: boolean };
   portCounts?: PortCount[];
   onSelectPort?: (id: string) => void;
   selectedVesselClass?: import("@/lib/types").VesselClass | null;

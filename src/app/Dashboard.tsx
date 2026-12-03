@@ -532,6 +532,7 @@ export default function Dashboard({
     lat: number;
     lon: number;
     tick: number;
+    mark?: boolean;
   } | null>(null);
 
   const handleFavoritesSelect = (
@@ -553,11 +554,18 @@ export default function Dashboard({
     }
   };
 
+  // Tableau « Voyages actifs » et anomalies : zoom sur le navire, et la carte
+  // revient à l'écran si l'on a cliqué depuis le bas de la page.
+  const mapBoxRef = useRef<HTMLDivElement>(null);
   const handleVoyageSelect = (mmsi: number) => {
     setSelectedMmsi(mmsi);
     const v = allVessels.find((x) => x.mmsi === mmsi);
     if (v) {
-      setPanTo({ lat: v.latitude, lon: v.longitude, tick: Date.now() });
+      setPanTo({ lat: v.latitude, lon: v.longitude, tick: Date.now(), mark: false });
+      const box = mapBoxRef.current?.getBoundingClientRect();
+      if (box && (box.bottom < 80 || box.top > window.innerHeight - 80)) {
+        mapBoxRef.current!.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     }
   };
 
@@ -1751,7 +1759,7 @@ export default function Dashboard({
           </span>
         </button>
         {showMap ? (
-        <div className="relative h-[440px] min-h-0 lg:h-auto lg:flex-1">
+        <div ref={mapBoxRef} className="relative h-[440px] min-h-0 lg:h-auto lg:flex-1">
         {vesselsResp === null ? <MapWarmup label={t("map.warmup")} /> : null}
         {worldView ? (
           <MapView
@@ -1836,6 +1844,17 @@ export default function Dashboard({
           onSelectMmsi={setSelectedMmsi}
           onOpenDetail={() => setDetailOpen(true)}
           onClear={() => setSelectedMmsi(null)}
+          onFocus={
+            contextVessel
+              ? () =>
+                  setPanTo({
+                    lat: contextVessel.latitude,
+                    lon: contextVessel.longitude,
+                    tick: Date.now(),
+                    mark: false,
+                  })
+              : undefined
+          }
         />
       </div>
       </div>
