@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Attributions } from "../../components/Attributions";
 import { DemoButton } from "../../components/DemoButton";
 import { NewsletterForm } from "../../components/NewsletterForm";
+import { ListBadges, VesselLink } from "../../brief/ui";
 import { CHOKEPOINT_PAGES, chokepointPage, chokepointStats, fmtAvg } from "@/lib/chokepoint-pages";
 
 export const dynamic = "force-dynamic";
@@ -115,6 +116,35 @@ export default async function ChokepointDetail({ params }: { params: Promise<{ s
           </>
         ) : null}
       </section>
+
+      {showOurs && s.listedShips.length > 0 ? (
+        <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
+              Listed ships through here, last 7 days
+            </h2>
+            <Link href="/brief" className="text-xs text-sky-400 hover:text-sky-300">
+              All signals in the briefing →
+            </Link>
+          </div>
+          <ul className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
+            {s.listedShips.slice(0, 20).map((v) => (
+              <li key={v.mmsi} className="flex items-baseline justify-between gap-3 border-b border-slate-800/70 py-1.5">
+                <span className="min-w-0 truncate">
+                  <VesselLink mmsi={v.mmsi} name={v.name} sanctioned />
+                </span>
+                <span className="flex shrink-0 items-center gap-2 text-xs text-slate-500">
+                  <ListBadges lists={v.lists} />
+                  {day(v.lastAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {s.listedShips.length > 20 ? (
+            <p className="mt-2 text-xs text-slate-500">and {s.listedShips.length - 20} more in the briefing.</p>
+          ) : null}
+        </section>
+      ) : null}
 
       {imf ? (
         <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-5">

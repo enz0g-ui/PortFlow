@@ -37,6 +37,9 @@ export const RTL_LOCALES: ReadonlySet<Locale> = new Set(["ar"]);
 type Messages = Record<string, string>;
 
 const fr: Messages = {
+  "encounters.atSeaOnly": "en mer seulement",
+  "encounters.showPort": "+{n} au port / service",
+  "encounters.portHint": "Rencontres au port ou au terminal, et avec remorqueurs ou pilotes : masquées par défaut, comme dans le Briefing",
   "bridge.contact": "Dossier",
   "bridge.contactTitle": "Ouvrir le dossier de cette rencontre",
   "bridge.openRecord": "Ouvrir la fiche",
@@ -326,6 +329,9 @@ const fr: Messages = {
 };
 
 const en: Messages = {
+  "encounters.atSeaOnly": "at sea only",
+  "encounters.showPort": "+{n} in port / service",
+  "encounters.portHint": "Meetings in port or at a terminal, or with tugs and pilots: hidden by default, as in the Briefing",
   "bridge.contact": "Dossier",
   "bridge.contactTitle": "Open the record of this meeting",
   "bridge.openRecord": "Open record",
@@ -615,6 +621,9 @@ const en: Messages = {
 };
 
 const nl: Messages = {
+  "encounters.atSeaOnly": "alleen op zee",
+  "encounters.showPort": "+{n} in haven / dienst",
+  "encounters.portHint": "Ontmoetingen in de haven of aan een terminal, of met sleepboten en loodsen: standaard verborgen, zoals in de Briefing",
   "bridge.contact": "Dossier",
   "bridge.contactTitle": "Open het dossier van deze ontmoeting",
   "bridge.openRecord": "Open dossier",
@@ -736,6 +745,9 @@ const nl: Messages = {
 };
 
 const de: Messages = {
+  "encounters.atSeaOnly": "nur auf See",
+  "encounters.showPort": "+{n} im Hafen / Dienst",
+  "encounters.portHint": "Treffen im Hafen oder am Terminal oder mit Schleppern und Lotsen: standardmäßig ausgeblendet, wie im Briefing",
   "bridge.contact": "Dossier",
   "bridge.contactTitle": "Akte dieses Treffens öffnen",
   "bridge.openRecord": "Akte öffnen",
@@ -857,6 +869,9 @@ const de: Messages = {
 };
 
 const es: Messages = {
+  "encounters.atSeaOnly": "solo en el mar",
+  "encounters.showPort": "+{n} en puerto / servicio",
+  "encounters.portHint": "Encuentros en puerto o terminal, o con remolcadores y prácticos: ocultos por defecto, como en el Briefing",
   "bridge.contact": "Expediente",
   "bridge.contactTitle": "Abrir el expediente de este encuentro",
   "bridge.openRecord": "Abrir ficha",
@@ -979,6 +994,9 @@ const es: Messages = {
 };
 
 const ar: Messages = {
+  "encounters.atSeaOnly": "في البحر فقط",
+  "encounters.showPort": "+{n} في الميناء / خدمة",
+  "encounters.portHint": "اللقاءات في الميناء أو المحطة أو مع القاطرات والمرشدين: مخفية افتراضيًا كما في الموجز",
   "bridge.contact": "الملف",
   "bridge.contactTitle": "فتح ملف هذا اللقاء",
   "bridge.openRecord": "فتح الملف",
@@ -1100,6 +1118,9 @@ const ar: Messages = {
 };
 
 const zh: Messages = {
+  "encounters.atSeaOnly": "仅海上",
+  "encounters.showPort": "+{n} 港内 / 服务船",
+  "encounters.portHint": "港口或码头内的相遇，以及与拖轮、引航船的相遇：默认隐藏，与简报一致",
   "bridge.contact": "档案",
   "bridge.contactTitle": "打开此次相遇的档案",
   "bridge.openRecord": "打开档案",
@@ -1218,6 +1239,9 @@ const zh: Messages = {
 };
 
 const ja: Messages = {
+  "encounters.atSeaOnly": "海上のみ",
+  "encounters.showPort": "+{n} 港内 / 作業船",
+  "encounters.portHint": "港内・ターミナルでの接触、タグボートや水先船との接触は、ブリーフィングと同様に既定で非表示",
   "bridge.contact": "記録",
   "bridge.contactTitle": "この接触の記録を開く",
   "bridge.openRecord": "記録を開く",

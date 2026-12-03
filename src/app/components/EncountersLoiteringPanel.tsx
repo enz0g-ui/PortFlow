@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useI18n } from "@/lib/i18n/context";
 import Link from "next/link";
 import { VesselHover } from "./VesselHover";
@@ -10,6 +11,8 @@ export interface EncounterEntry {
   id: number;
   mmsiA: number;
   mmsiB: number;
+  /** Hors port / terminal et sans navire de service (règle du Briefing). */
+  atSea?: boolean;
   startTs: number;
   endTs: number | null;
   durationH: number | null;
@@ -78,6 +81,10 @@ export function EncountersLoiteringPanel({
   onSelect,
 }: Props) {
   const { t } = useI18n();
+  const [showAll, setShowAll] = useState(false);
+  const atSea = encounters.filter((e) => e.atSea !== false);
+  const hiddenEnc = encounters.length - atSea.length;
+  if (!showAll) encounters = atSea;
   const sanctionedEnc = encounters.filter(
     (e) => e.wasSanctionedA || e.wasSanctionedB,
   ).length;
@@ -98,6 +105,16 @@ export function EncountersLoiteringPanel({
             {sanctionedEnc > 0
               ? ` · ${sanctionedEnc} ${t("encounters.sanctioned")}`
               : ""}
+            {hiddenEnc > 0 ? (
+              <button
+                type="button"
+                onClick={() => setShowAll((v) => !v)}
+                className="ms-2 rounded border border-slate-700 px-1.5 py-0.5 text-[10px] text-slate-300 hover:border-sky-600 hover:text-sky-200"
+                title={t("encounters.portHint")}
+              >
+                {showAll ? t("encounters.atSeaOnly") : t("encounters.showPort", { n: hiddenEnc })}
+              </button>
+            ) : null}
           </span>
         </div>
         {encounters.length === 0 ? (

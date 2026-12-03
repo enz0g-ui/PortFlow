@@ -982,7 +982,7 @@ export default function Dashboard({
   // In-house ship-to-ship encounters in chokepoint zones (replaces GFW).
   // Encounter scanner runs every 15 min; loitering every 30 min.
   const encountersResp = usePolling<{ encounters: EncounterEntry[] }>(
-    "/api/encounters?days=30&limit=50",
+    "/api/encounters?days=30&limit=200",
     5 * 60_000,
   );
   const loiteringResp = usePolling<{ events: LoiteringEntry[] }>(

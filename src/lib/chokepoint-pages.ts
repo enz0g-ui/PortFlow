@@ -1,4 +1,5 @@
 import { db } from "./db";
+import { sanctionedIndex, staticFor } from "./brief";
 import { listChokepointTransits as imfTransits } from "./portwatch";
 
 // Données des pages publiques /chokepoints. Deux sources, jamais mélangées :
@@ -48,9 +49,18 @@ export interface ImfSummary {
   series: Array<{ date: number; n: number }>;
 }
 
+export interface ListedTransit {
+  mmsi: number;
+  name: string | null;
+  lists: string[];
+  lastAt: number;
+}
+
 export interface ChokepointStats {
   ships7d: number | null;
   listed7d: number | null;
+  /** Navires listés aujourd'hui (une des quatre listes), passés en 7 jours. */
+  listedShips: ListedTransit[];
   imf: ImfSummary | null;
 }
 
@@ -64,15 +74,28 @@ export function chokepointStats(c: ChokepointPage): ChokepointStats {
 
   let ships7d: number | null = null;
   let listed7d: number | null = null;
+  let listedShips: ListedTransit[] = [];
   try {
-    const r = db()
+    const rows = db()
       .raw.prepare(
-        `SELECT COUNT(DISTINCT mmsi) n, COUNT(DISTINCT CASE WHEN was_sanctioned = 1 THEN mmsi END) s
-         FROM chokepoint_transits WHERE chokepoint_id = ? AND entered_at >= ?`,
+        `SELECT mmsi, MAX(entered_at) at FROM chokepoint_transits
+         WHERE chokepoint_id = ? AND entered_at >= ? GROUP BY mmsi`,
       )
-      .get(c.id, Date.now() - 7 * D) as unknown as { n: number; s: number };
-    ships7d = r.n;
-    listed7d = r.s;
+      .all(c.id, Date.now() - 7 * D) as unknown as Array<{ mmsi: number; at: number }>;
+    ships7d = rows.length;
+    // Listés aujourd'hui, toutes listes : même règle que le reste du site.
+    const sanc = sanctionedIndex();
+    const hits = rows.filter((r) => sanc.has(r.mmsi));
+    const names = staticFor(hits.map((r) => r.mmsi));
+    listedShips = hits
+      .map((r) => ({
+        mmsi: r.mmsi,
+        name: names.get(r.mmsi)?.name?.trim() || sanc.get(r.mmsi)!.name,
+        lists: sanc.get(r.mmsi)!.lists,
+        lastAt: r.at,
+      }))
+      .sort((a, b) => b.lastAt - a.lastAt);
+    listed7d = listedShips.length;
   } catch {
     /* pas de comptage affiché */
   }
@@ -101,7 +124,7 @@ export function chokepointStats(c: ChokepointPage): ChokepointStats {
       /* FMI indisponible */
     }
   }
-  const data = { ships7d, listed7d, imf };
+  const data = { ships7d, listed7d, listedShips, imf };
   cache.set(c.id, { at: Date.now(), data });
   return data;
 }

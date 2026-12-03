@@ -1,5 +1,6 @@
 import { listEncounters } from "@/lib/encounter-detector";
 import { getStatic } from "@/lib/store";
+import { contactTier, staticFor, vesselRole } from "@/lib/brief";
 import type { NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -33,11 +34,19 @@ export async function GET(request: NextRequest) {
     limit,
   });
 
+  // atSea : même règle que le Briefing — ni au port / terminal, ni avec un
+  // remorqueur, pilote ou autre navire de service.
+  const roles = staticFor(rows.flatMap((r) => [r.mmsiA, r.mmsiB]));
   const enriched = rows.map((r) => {
     const sa = getStatic(r.mmsiA);
     const sb = getStatic(r.mmsiB);
+    const atSea =
+      contactTier(r.startLat, r.startLon, r.medianDistanceM, r.durationH) !== "port" &&
+      vesselRole(roles.get(r.mmsiA)) !== "service" &&
+      vesselRole(roles.get(r.mmsiB)) !== "service";
     return {
       ...r,
+      atSea,
       vesselAName: sa?.name ?? null,
       vesselBName: sb?.name ?? null,
       vesselACargoClass: sa?.cargoClass ?? null,
