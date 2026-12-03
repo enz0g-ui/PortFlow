@@ -1,26 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { Attributions } from "../components/Attributions";
-import { DemoButton } from "../components/DemoButton";
 import { recentClosedVoyagesAllPorts } from "@/lib/db";
 import { PORTS_BY_ID } from "@/lib/ports";
+import { VesselHover } from "../components/VesselHover";
 
-// Prediction receipts: every row is a prediction that was logged BEFORE the
-// vessel arrived (predicted_at < arrived_ts, enforced in SQL), then scored
-// against the actual arrival. A public, timestamped track record — the whole
-// point is that it can't be cherry-picked after the fact.
-export const dynamic = "force-dynamic";
+// Reçus de prédiction (ancienne page /receipts, fusionnée ici le 03/12/2026) :
+// chaque ligne est une prédiction enregistrée AVANT l'arrivée du navire
+// (predicted_at < arrived_ts, imposé en SQL), puis comparée à l'arrivée réelle.
 
 const WINDOW_DAYS = 30;
 const LIMIT = 100;
-
-export const metadata: Metadata = {
-  title: "Prediction receipts — ETA calls logged before arrival",
-  description:
-    "Every Port Flow ETA prediction is timestamped before the vessel arrives, then scored against the actual arrival. The most recent ones, updated live — hits and misses.",
-  alternates: { canonical: "https://portflow.uk/receipts" },
-  robots: { index: true, follow: true },
-};
 
 function fmtH(v: number | null | undefined, digits = 1): string {
   if (v === null || v === undefined) return "—";
@@ -48,8 +36,12 @@ function errTone(err: number | null | undefined): string {
   return "text-rose-300";
 }
 
-export default async function ReceiptsPage() {
-  const since = Date.now() - WINDOW_DAYS * 24 * 60 * 60 * 1000;
+function windowStart(): number {
+  return Date.now() - WINDOW_DAYS * 24 * 60 * 60 * 1000;
+}
+
+export function Receipts() {
+  const since = windowStart();
   const rows = recentClosedVoyagesAllPorts(since, LIMIT);
 
   const leads = rows
@@ -58,28 +50,16 @@ export default async function ReceiptsPage() {
   const medLeadH = leads.length > 0 ? leads[leads.length >> 1] : null;
 
   return (
-    <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-8 p-6">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <Link href="/" className="text-xs text-slate-400 hover:text-slate-200">
-          ← Port Flow
-        </Link>
-        <div className="flex items-center gap-3 text-xs">
-          <Link href="/precision" className="text-slate-400 hover:text-slate-200">
-            ETA benchmark →
-          </Link>
-          <span className="[&>button]:!px-3 [&>button]:!py-1">
-            <DemoButton />
-          </span>
-        </div>
-      </header>
-
+    <>
       <section className="space-y-4">
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h2 id="receipts" className="scroll-mt-6 text-2xl font-bold tracking-tight">
           Prediction receipts
-        </h1>
+        </h2>
         <p className="max-w-2xl text-base text-slate-300">
           Every ETA we publish is timestamped <em>before</em> the vessel
-          arrives, then scored against the actual arrival. The{" "}
+          arrives, then scored against the actual arrival; a receipt only
+          enters this log if its timestamp precedes the arrival, enforced in
+          the query. The{" "}
           {LIMIT} most recent arrivals, hits and misses alike. Most of these
           predictions were refreshed until shortly before arrival: they show
           the log, not how accurate we are a day ahead.
@@ -149,7 +129,9 @@ export default async function ReceiptsPage() {
                         </Link>
                       </td>
                       <td className="py-1.5 pr-3 tabular-nums text-slate-400">
-                        {v.mmsi}
+                        <VesselHover mmsi={v.mmsi} className="hover:text-sky-300 hover:underline">
+                          {v.mmsi}
+                        </VesselHover>
                       </td>
                       <td className="py-1.5 pr-3 tabular-nums text-slate-400">
                         {fmtTs(v.predicted_at)}
@@ -176,29 +158,6 @@ export default async function ReceiptsPage() {
         )}
       </section>
 
-      <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-300">
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-200">
-          Why this page exists
-        </h2>
-        <ul className="list-disc space-y-1 pl-5 text-slate-400">
-          <li>
-            A receipt only enters the ledger if its prediction timestamp
-            (`predicted_at`) precedes the actual arrival — enforced in the
-            query, not by editorial choice.
-          </li>
-          <li>
-            The accuracy benchmark is being rebuilt, see{" "}
-            <Link href="/precision" className="underline hover:text-slate-200">
-              /precision
-            </Link>
-            .
-          </li>
-        </ul>
-      </section>
-
-      <footer className="border-t border-slate-800 pt-3">
-        <Attributions compact />
-      </footer>
-    </main>
+    </>
   );
 }

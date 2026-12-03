@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
     // the apex. Google honours 308 identically to 301 for canonicalisation.
     // Only the www host matches; clerk.portflow.uk and the apex are untouched.
     return [
+      // Pages fusionnées (décloisonnement, 03/12/2026).
+      { source: "/receipts", destination: "/precision#receipts", permanent: true },
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.portflow.uk" }],

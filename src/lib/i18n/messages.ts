@@ -37,6 +37,7 @@ export const RTL_LOCALES: ReadonlySet<Locale> = new Set(["ar"]);
 type Messages = Record<string, string>;
 
 const fr: Messages = {
+  "ws.rail.sanctions": "Sanctions — vérifier un navire, historique des listes",
   "encounters.atSeaOnly": "en mer seulement",
   "encounters.showPort": "+{n} au port / service",
   "encounters.portHint": "Rencontres au port ou au terminal, et avec remorqueurs ou pilotes : masquées par défaut, comme dans le Briefing",
@@ -329,6 +330,7 @@ const fr: Messages = {
 };
 
 const en: Messages = {
+  "ws.rail.sanctions": "Sanctions — check a ship, list history",
   "encounters.atSeaOnly": "at sea only",
   "encounters.showPort": "+{n} in port / service",
   "encounters.portHint": "Meetings in port or at a terminal, or with tugs and pilots: hidden by default, as in the Briefing",
@@ -621,6 +623,7 @@ const en: Messages = {
 };
 
 const nl: Messages = {
+  "ws.rail.sanctions": "Sancties — schip controleren, lijstgeschiedenis",
   "encounters.atSeaOnly": "alleen op zee",
   "encounters.showPort": "+{n} in haven / dienst",
   "encounters.portHint": "Ontmoetingen in de haven of aan een terminal, of met sleepboten en loodsen: standaard verborgen, zoals in de Briefing",
@@ -745,6 +748,7 @@ const nl: Messages = {
 };
 
 const de: Messages = {
+  "ws.rail.sanctions": "Sanktionen — Schiff prüfen, Listenverlauf",
   "encounters.atSeaOnly": "nur auf See",
   "encounters.showPort": "+{n} im Hafen / Dienst",
   "encounters.portHint": "Treffen im Hafen oder am Terminal oder mit Schleppern und Lotsen: standardmäßig ausgeblendet, wie im Briefing",
@@ -869,6 +873,7 @@ const de: Messages = {
 };
 
 const es: Messages = {
+  "ws.rail.sanctions": "Sanciones — verificar un buque, historial de listas",
   "encounters.atSeaOnly": "solo en el mar",
   "encounters.showPort": "+{n} en puerto / servicio",
   "encounters.portHint": "Encuentros en puerto o terminal, o con remolcadores y prácticos: ocultos por defecto, como en el Briefing",
@@ -994,6 +999,7 @@ const es: Messages = {
 };
 
 const ar: Messages = {
+  "ws.rail.sanctions": "العقوبات — التحقق من سفينة وسجل القوائم",
   "encounters.atSeaOnly": "في البحر فقط",
   "encounters.showPort": "+{n} في الميناء / خدمة",
   "encounters.portHint": "اللقاءات في الميناء أو المحطة أو مع القاطرات والمرشدين: مخفية افتراضيًا كما في الموجز",
@@ -1118,6 +1124,7 @@ const ar: Messages = {
 };
 
 const zh: Messages = {
+  "ws.rail.sanctions": "制裁 — 核查船舶、名单历史",
   "encounters.atSeaOnly": "仅海上",
   "encounters.showPort": "+{n} 港内 / 服务船",
   "encounters.portHint": "港口或码头内的相遇，以及与拖轮、引航船的相遇：默认隐藏，与简报一致",
@@ -1239,6 +1246,7 @@ const zh: Messages = {
 };
 
 const ja: Messages = {
+  "ws.rail.sanctions": "制裁 — 船舶の確認、リスト履歴",
   "encounters.atSeaOnly": "海上のみ",
   "encounters.showPort": "+{n} 港内 / 作業船",
   "encounters.portHint": "港内・ターミナルでの接触、タグボートや水先船との接触は、ブリーフィングと同様に既定で非表示",

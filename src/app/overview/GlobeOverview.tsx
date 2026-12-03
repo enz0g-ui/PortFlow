@@ -19,6 +19,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { VesselHover } from "../components/VesselHover";
 import {
   geoOrthographic,
   geoPath,
@@ -41,6 +42,7 @@ interface ApiPort {
 }
 interface ApiVoyage {
   voyageId: string;
+  mmsi: number;
   name: string;
   cargoClass?: string;
   currentDistanceNm?: number;
@@ -774,7 +776,7 @@ export function GlobeOverview() {
         <div className="flex shrink-0 items-center gap-3">
           <span className="hidden font-mono text-[11px] text-slate-500 lg:inline">{clock}</span>
           <Link
-            href="/app"
+            href={selected ? `/app?port=${selected.id}` : "/app"}
             className="whitespace-nowrap rounded-md border border-sky-500/50 bg-sky-500/10 px-3 py-1.5 text-[12px] text-sky-300 backdrop-blur transition-colors hover:bg-sky-500/20 lg:px-3.5 lg:text-[12.5px]"
           >
             <span className="lg:hidden">Tableau de bord →</span>
@@ -904,7 +906,9 @@ export function GlobeOverview() {
             <tbody>
               {voyages.map((v) => (
                 <tr key={v.voyageId} className="border-t border-slate-800/50 text-[11px]">
-                  <td className="py-1.5 pr-2 font-medium text-slate-100">{v.name}</td>
+                  <td className="py-1.5 pr-2 font-medium text-slate-100">
+                    <VesselHover mmsi={v.mmsi}>{v.name}</VesselHover>
+                  </td>
                   <td className="py-1.5 pr-2 text-slate-400">{v.cargoClass ?? "—"}</td>
                   <td className="py-1.5 text-right font-mono tabular-nums text-slate-300">
                     {v.currentDistanceNm != null ? `${v.currentDistanceNm.toFixed(1)} nm` : "—"}

@@ -11,8 +11,7 @@ import { useI18n } from "@/lib/i18n/context";
  * racine ; le contenu est décalé de 60px via `lg:pl-[60px]` sur le <body>.
  *
  * Porte la classe `pf-deck` pour disposer des tokens --pf-* (couleurs) même
- * hors dashboard. RISK / LIST pointent vers les ancres du dashboard (/app#…)
- * pour rester fonctionnels depuis n'importe quelle page.
+ * hors dashboard. SANCTIONS regroupe la vérification et l'historique des listes.
  */
 export function GlobalRail() {
   const { t } = useI18n();
@@ -30,19 +29,18 @@ export function GlobalRail() {
     { glyph: "eta", label: "ETA", tip: t("ws.rail.eta"), href: "/precision", match: "/precision" },
     { glyph: "globe", label: "GLOBE", tip: t("ws.rail.overview"), href: "/overview", match: "/overview" },
     { glyph: "ports", label: "PORTS", tip: t("ws.rail.ports"), href: "/ports", match: "/ports" },
-    { glyph: "list", label: "LIST", tip: t("ws.rail.list"), href: "/app#voyages" },
-    { glyph: "risk", label: "RISK", tip: t("ws.rail.risk"), href: "/app#risk" },
+    { glyph: "risk", label: "SANCTIONS", tip: t("ws.rail.sanctions"), href: "/sanctions-check", match: "/sanctions-" },
     { glyph: "news", label: "NEWS", tip: t("ws.rail.news"), href: "/news", match: "/news" },
     { glyph: "api", label: "API", tip: t("ws.rail.api"), href: "/api-docs", match: "/api-docs" },
   ];
 
   const isActive = (m?: string) =>
-    !!m && (pathname === m || pathname.startsWith(m + "/"));
+    !!m && (pathname === m || pathname.startsWith(m.endsWith("-") ? m : m + "/"));
 
   // Sous-ensemble pour la barre d'onglets mobile (l'app Android est une TWA
   // du site : sans elle, aucun moyen de naviguer sur téléphone).
   const mobileItems = items.filter((it) =>
-    ["BRIEF", "LIVE", "GLOBE", "PORTS", "NEWS"].includes(it.label),
+    ["BRIEF", "LIVE", "SANCTIONS", "PORTS", "NEWS"].includes(it.label),
   );
 
   return (

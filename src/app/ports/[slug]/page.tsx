@@ -130,7 +130,7 @@ export default async function PortPage({
           <li>
             Predicted ETA for every inbound tanker, refreshed on each AIS
             position, and settled voyage by voyage on{" "}
-            <Link href="/receipts" className="underline hover:text-slate-200">
+            <Link href="/precision#receipts" className="underline hover:text-slate-200">
               /receipts
             </Link>
             .

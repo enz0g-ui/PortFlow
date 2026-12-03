@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Attributions } from "../components/Attributions";
 import { DemoButton } from "../components/DemoButton";
+import { Receipts } from "./Receipts";
 import { BENCH_LEADS, getBenchProgress } from "@/lib/eta-bench";
 
 // Benchmark en reconstruction (12/2026) : les anciens chiffres comparaient une
@@ -134,6 +135,8 @@ export default function PrecisionPage() {
           30 days.
         </p>
       </section>
+
+      <Receipts />
 
       <footer className="border-t border-slate-800 pt-3">
         <Attributions compact />

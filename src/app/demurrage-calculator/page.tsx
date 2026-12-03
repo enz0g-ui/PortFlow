@@ -102,7 +102,7 @@ export default async function DemurrageCalculatorPage({
               public ETA benchmark
             </Link>{" "}
             and{" "}
-            <Link href="/receipts" className="underline hover:text-slate-200">
+            <Link href="/precision#receipts" className="underline hover:text-slate-200">
               prediction receipts
             </Link>
             .
