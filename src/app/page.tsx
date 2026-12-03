@@ -11,6 +11,8 @@ import { TickerBar } from "./components/TickerBar";
 import { ScreenBox } from "./brief/ScreenBox";
 import { peekBrief } from "@/lib/brief";
 import { screenExamples } from "@/lib/screen";
+import { getFeaturedNetwork, UNLISTED_LABEL } from "@/lib/featured-network";
+import { Network } from "./brief/Network";
 
 // Problem-oriented title — captures intent searches ("tanker ETA prediction",
 // "port congestion"), not just the brand name. Layout appends "· Port Flow".
@@ -65,6 +67,8 @@ export default async function Home({
   }
   const cached = peekBrief("30d");
   const examples = cached ? screenExamples(cached.events.filter((e) => e.kind === "sts")) : [];
+  const featured = getFeaturedNetwork();
+  const LIST_NAME: Record<string, string> = { ofac: "OFAC", uksl: "UK", un_sc: "UN", eu_vessels: "EU", eu: "EU" };
 
   return (
     <main className="flex-1 bg-slate-950 text-slate-100">
@@ -178,6 +182,53 @@ export default async function Home({
         </aside>
         </section>
       </div>
+
+      {/* Toile réelle d'un navire listé : ce que le check montre au-delà de la
+          liste. Landing indexée : les navires non listés ne sont pas nommés. */}
+      {featured ? (
+        <section className="border-t border-slate-800">
+          <div className="mx-auto max-w-6xl px-6 py-16">
+            <div className="mb-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-sky-500">
+              Live from our AIS · last {featured.days} days
+            </div>
+            <div className="mb-8 grid gap-6 lg:grid-cols-[1fr_340px] lg:items-end">
+              <h2 className="max-w-3xl text-2xl font-semibold tracking-[-0.02em] sm:text-[32px] sm:leading-[1.15]">
+                <span className="text-rose-300">{featured.centerName}</span> is on the{" "}
+                {featured.lists.map((l) => LIST_NAME[l] ?? l.toUpperCase()).join(" / ")} list.
+                <span className="block text-slate-400">
+                  Here are the {featured.shipsMet} ships it met at sea, and who they met next.
+                </span>
+              </h2>
+              <p className="text-[13.5px] leading-relaxed text-slate-400">
+                A list check stops at the first name. The exposure is in the second circle:
+                ships that sat alongside a listed tanker, then went on to meet others.
+                {featured.transfers > 0
+                  ? ` ${featured.transfers} of these links look like cargo transfers.`
+                  : ""}{" "}
+                Ships not on a list are not named here; their records are one click away.
+              </p>
+            </div>
+            <Network net={featured.net} />
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link
+                href={`/brief/vessel/${featured.centerMmsi}`}
+                className="rounded bg-sky-500 px-5 py-2.5 text-center text-sm font-semibold text-[#06121d] hover:bg-sky-400"
+              >
+                Open the full record →
+              </Link>
+              <Link
+                href="/sanctions-check"
+                className="rounded border border-slate-700 px-5 py-2.5 text-center text-sm font-medium text-slate-100 hover:border-sky-500"
+              >
+                Check your own ships
+              </Link>
+              <span className="font-mono text-[11px] text-slate-600 sm:ml-auto">
+                &ldquo;{UNLISTED_LABEL}&rdquo; = not on OFAC, UK, UN or EU lists today
+              </span>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {/* ETA : la deuxième promesse, avec sa preuve mesurée */}
       <section className="border-t border-slate-800">
