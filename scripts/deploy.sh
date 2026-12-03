@@ -116,6 +116,24 @@ if [[ ! -f "$REPO/.env.local" ]]; then
   as_deploy npm run setup
 fi
 
+# Un fichier suivi qui n'appartient pas à l'utilisateur de déploiement fait
+# échouer git pull à mi-chemin (03/12/2026) : on le rend, ou on s'arrête avant.
+STEP="file ownership"
+if [[ "$CURRENT_USER" != "root" ]]; then
+  foreign="$(git ls-files -z | xargs -0 -r find 2>/dev/null ! -user "$CURRENT_USER" -print | head -n 20)"
+  foreign+="$(find src migrations scripts public -type d ! -user "$CURRENT_USER" -print 2>/dev/null | head -n 20)"
+  if [[ -n "$foreign" ]]; then
+    if sudo -n true 2>/dev/null; then
+      log "Giving back files owned by another user"
+      sudo -n chown -R "$CURRENT_USER":"$CURRENT_USER" src migrations scripts public docs tests 2>/dev/null || true
+    else
+      warn "Files not owned by $CURRENT_USER:"; printf '%s
+' "$foreign"
+      failed
+    fi
+  fi
+fi
+
 if [[ "$MODE" != "--no-pull" ]]; then
   STEP="git pull"
   log "Pulling latest"
