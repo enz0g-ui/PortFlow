@@ -3,7 +3,7 @@ import { getNetwork, type Network, type NetNode } from "./screen";
 
 /**
  * Toile de relations mise en vitrine sur la landing (aperçu cliquable vers
- * la fiche) : la plus fournie des 90 derniers jours, recalculée toutes les
+ * la fiche) : la plus fournie des 90 derniers jours hors navettes, recalculée toutes les
  * 30 minutes. La landing est indexée : un navire non listé n'y est jamais
  * nommé, il apparaît par son type et son pavillon ; seuls les navires
  * listés gardent leur nom. La fiche, à un clic, a le détail complet.
@@ -11,8 +11,12 @@ import { getNetwork, type Network, type NetNode } from "./screen";
 
 const DAYS = 90;
 const TTL_MS = 30 * 60_000;
-const MAX_CANDIDATES = 15;
+const MAX_CANDIDATES = 40;
 const MIN_SHIPS_MET = 3;
+// Navette : un meme partenaire rencontre autant de fois en 90 jours releve de
+// la routine (avitaillement, ligne reguliere), pas d'un signal. Une toile qui
+// en contient une n'est pas mise en vitrine.
+const SHUTTLE_MEETINGS = 8;
 
 export interface FeaturedNetwork {
   net: Network;
@@ -58,19 +62,44 @@ function stats(net: Network) {
   return { shipsMet, secondRing, transfers, listedInWeb };
 }
 
+let refreshing = false;
+
+/** Sert la dernière toile calculée ; le recalcul (~1 s) part en tâche de fond
+    pour qu'aucune visite ne l'attende, sauf la toute première. */
 export function getFeaturedNetwork(now = Date.now()): FeaturedNetwork | null {
   if (cache && now - cache.at < TTL_MS) return cache.value;
+  if (cache?.value) {
+    if (!refreshing) {
+      refreshing = true;
+      setTimeout(() => {
+        try {
+          compute(Date.now());
+        } finally {
+          refreshing = false;
+        }
+      }, 0);
+    }
+    return cache.value;
+  }
+  return compute(now);
+}
+
+function compute(now: number): FeaturedNetwork | null {
   let value: FeaturedNetwork | null = null;
   try {
     const since = now - DAYS * 86_400_000;
+    // Candidats : le plus de partenaires distincts, rencontrés moins souvent
+    // que le seuil de navette.
     const rows = db()
       .raw.prepare(
-        `SELECT m, COUNT(*) AS n FROM (
-           SELECT mmsi_a AS m FROM encounters WHERE start_ts >= ?1
-           UNION ALL SELECT mmsi_b FROM encounters WHERE start_ts >= ?1
-         ) GROUP BY m ORDER BY n DESC LIMIT ?2`,
+        `SELECT m, COUNT(*) AS partners FROM (
+           SELECT m, p, COUNT(*) AS meetings FROM (
+             SELECT mmsi_a AS m, mmsi_b AS p FROM encounters WHERE start_ts >= ?1
+             UNION ALL SELECT mmsi_b, mmsi_a FROM encounters WHERE start_ts >= ?1
+           ) GROUP BY m, p
+         ) WHERE meetings < ?3 GROUP BY m ORDER BY partners DESC LIMIT ?2`,
       )
-      .all(since, MAX_CANDIDATES) as Array<{ m: number; n: number }>;
+      .all(since, MAX_CANDIDATES, SHUTTLE_MEETINGS) as Array<{ m: number; partners: number }>;
     let best: { net: Network; s: number } | null = null;
     for (const { m } of rows) {
       const net = getNetwork(m, DAYS);
@@ -78,6 +107,8 @@ export function getFeaturedNetwork(now = Date.now()): FeaturedNetwork | null {
       if (!center?.identified) continue;
       const st = stats(net);
       if (st.shipsMet < MIN_SHIPS_MET) continue;
+      if (net.edges.some((e) => e.kind === "sts" && e.from === center.id && e.weight >= SHUTTLE_MEETINGS))
+        continue;
       const s = st.shipsMet * 5 + st.secondRing + st.transfers * 2 + st.listedInWeb * 4;
       if (!best || s > best.s) best = { net, s };
     }
@@ -96,6 +127,9 @@ export function getFeaturedNetwork(now = Date.now()): FeaturedNetwork | null {
   } catch (err) {
     console.error("[featured-network]", err);
   }
-  cache = { at: value ? now : now - TTL_MS + 60_000, value };
+  // Rien de mieux cette fois (ou erreur) : on garde la toile précédente et on
+  // retente dans une minute.
+  if (!value && cache?.value) value = cache.value;
+  cache = { at: value && value !== cache?.value ? now : now - TTL_MS + 60_000, value };
   return value;
 }
