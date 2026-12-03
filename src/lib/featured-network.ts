@@ -11,7 +11,8 @@ import { getNetwork, type Network } from "./screen";
 
 const DAYS = 90;
 const TTL_MS = 30 * 60_000;
-const MAX_CANDIDATES = 8;
+const MAX_CANDIDATES = 15;
+const MIN_SHIPS_MET = 3;
 export const UNLISTED_LABEL = "Not listed";
 
 let cache: { at: number; value: FeaturedNetwork | null } | null = null;
@@ -30,7 +31,8 @@ function score(net: Network): number {
   const r1 = net.nodes.filter((n) => n.ring === 1 && n.kind === "vessel").length;
   const r2 = net.nodes.filter((n) => n.ring === 2).length;
   const tr = net.edges.filter((e) => e.best === "transfer").length;
-  return r1 * 3 + r2 + tr * 2;
+  if (r1 < MIN_SHIPS_MET) return -1;
+  return r1 * 5 + r2 + tr * 2;
 }
 
 function mask(net: Network): Network {
@@ -60,9 +62,9 @@ export function getFeaturedNetwork(now = Date.now()): FeaturedNetwork | null {
         const center = net.nodes.find((n) => n.ring === 0);
         if (!center?.sanctioned || !center.identified) continue;
         const s = score(net);
-        if (!best || s > best.s) best = { net, s };
+        if (s >= 0 && (!best || s > best.s)) best = { net, s };
       }
-      if (best && best.s >= 6) {
+      if (best) {
         const center = best.net.nodes.find((n) => n.ring === 0)!;
         value = {
           net: mask(best.net),
