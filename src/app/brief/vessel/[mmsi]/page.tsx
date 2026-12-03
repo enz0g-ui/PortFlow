@@ -19,7 +19,7 @@ import { BriefBar } from "../../BriefBar";
 import { Network } from "../../Network";
 import { TrackMap } from "../../TrackMap";
 import { WatchButton } from "../../WatchButton";
-import { liveHref } from "../../../components/VesselHover";
+import { liveHref } from "@/lib/live-href";
 import { NextSteps, type NextStep } from "../../NextSteps";
 import { UnlockCard } from "../../UnlockCard";
 import { Outlook } from "../../Outlook";

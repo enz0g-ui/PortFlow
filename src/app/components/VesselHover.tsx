@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { liveHref } from "@/lib/live-href";
 import type { VesselPreview } from "@/lib/preview";
 
 /**
@@ -50,15 +51,6 @@ function ago(ts: number): string {
   const h = Math.round(m / 60);
   if (h < 48) return `${h} h ago`;
   return `${Math.round(h / 24)} days ago`;
-}
-
-export function liveHref(mmsi: number, at?: { lat?: number | null; lon?: number | null } | null): string {
-  const q = new URLSearchParams({ mmsi: String(mmsi), open: "1" });
-  if (at?.lat != null && at?.lon != null) {
-    q.set("lat", at.lat.toFixed(4));
-    q.set("lon", at.lon.toFixed(4));
-  }
-  return `/app?${q}`;
 }
 
 function Card({
@@ -113,7 +105,7 @@ function Card({
               </div>
               {(
                 [
-                  ["Contacts", data.last30.contacts],
+                  ["At-sea contacts", data.last30.contacts],
                   ["Transfers", data.last30.transfers],
                   ["AIS gaps", data.last30.dark],
                 ] as const

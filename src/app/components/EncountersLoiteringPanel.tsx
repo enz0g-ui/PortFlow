@@ -57,6 +57,7 @@ const CHOKEPOINT_NAMES: Record<string, string> = {
   cp_bosphorus: "Bosphorus",
   cp_gibraltar: "Gibraltar",
   cp_skagerrak: "Skagerrak",
+  cp_gulf_of_finland: "Gulf of Finland",
   cp_dover: "Dover",
   cp_panama: "Panama",
   cp_good_hope: "Good Hope",
@@ -162,7 +163,18 @@ export function EncountersLoiteringPanel({
                     </span>
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    {cp ? `${cp}` : t("encounters.openWater")}
+                    {cp && e.chokepointId ? (
+                      <Link
+                        href={`/chokepoints/${e.chokepointId.replace(/^cp_/, "").replace(/_/g, "-")}`}
+                        prefetch={false}
+                        onClick={(ev) => ev.stopPropagation()}
+                        className="hover:text-sky-300 hover:underline"
+                      >
+                        {cp}
+                      </Link>
+                    ) : (
+                      t("encounters.openWater")
+                    )}
                     {e.medianDistanceM != null
                       ? ` · ${e.medianDistanceM} m`
                       : ""}
