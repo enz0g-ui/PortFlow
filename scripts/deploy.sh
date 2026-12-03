@@ -120,8 +120,10 @@ fi
 # échouer git pull à mi-chemin (03/12/2026) : on le rend, ou on s'arrête avant.
 STEP="file ownership"
 if [[ "$CURRENT_USER" != "root" ]]; then
-  foreign="$(git ls-files -z | xargs -0 -r find 2>/dev/null ! -user "$CURRENT_USER" -print | head -n 20)"
-  foreign+="$(find src migrations scripts public -type d ! -user "$CURRENT_USER" -print 2>/dev/null | head -n 20)"
+  # `|| true` : sous pipefail, un find qui bute sur un fichier absent ou un
+  # head qui coupe le tube ne doit pas passer pour un problème de droits.
+  foreign="$(git ls-files -z | xargs -0 -r find 2>/dev/null ! -user "$CURRENT_USER" -print | head -n 20 || true)"
+  foreign+="$(find src migrations scripts public -type d ! -user "$CURRENT_USER" -print 2>/dev/null | head -n 20 || true)"
   if [[ -n "$foreign" ]]; then
     if sudo -n true 2>/dev/null; then
       log "Giving back files owned by another user"
