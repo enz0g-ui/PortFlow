@@ -1,6 +1,8 @@
 "use client";
 
 import { useI18n } from "@/lib/i18n/context";
+import Link from "next/link";
+import { VesselHover } from "./VesselHover";
 import { CARGO_LABELS } from "@/lib/cargo";
 import type { CargoClass } from "@/lib/types";
 
@@ -135,14 +137,18 @@ export function EncountersLoiteringPanel({
                 >
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="truncate font-medium text-slate-100">
-                      {e.vesselAName ?? `MMSI ${e.mmsiA}`}
+                      <VesselHover mmsi={e.mmsiA} showLive={false}>
+                        {e.vesselAName ?? `MMSI ${e.mmsiA}`}
+                      </VesselHover>
                       {e.wasSanctionedA ? (
                         <span className="ml-1 text-rose-400" title="Sanctioned">
                           ⚠
                         </span>
                       ) : null}
                       <span className="mx-1 text-slate-500">×</span>
-                      {e.vesselBName ?? `MMSI ${e.mmsiB}`}
+                      <VesselHover mmsi={e.mmsiB} showLive={false}>
+                        {e.vesselBName ?? `MMSI ${e.mmsiB}`}
+                      </VesselHover>
                       {e.wasSanctionedB ? (
                         <span className="ml-1 text-rose-400" title="Sanctioned">
                           ⚠
@@ -160,6 +166,15 @@ export function EncountersLoiteringPanel({
                     {e.medianDistanceM != null
                       ? ` · ${e.medianDistanceM} m`
                       : ""}
+                    <Link
+                      href={`/brief/contact/${e.mmsiA}/${e.mmsiB}?e=${e.id}`}
+                      prefetch={false}
+                      onClick={(ev) => ev.stopPropagation()}
+                      className="float-right ms-2 rounded px-1 text-[10.5px] font-medium text-sky-400 hover:bg-sky-500/10 hover:text-sky-300"
+                      title={t("bridge.contactTitle")}
+                    >
+                      {t("bridge.contact")} →
+                    </Link>
                     {e.vesselACargoClass || e.vesselBCargoClass
                       ? ` · ${
                           CARGO_LABELS[
@@ -230,7 +245,9 @@ export function EncountersLoiteringPanel({
                 >
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="truncate font-medium text-slate-100">
-                      {e.name ?? `MMSI ${e.mmsi}`}
+                      <VesselHover mmsi={e.mmsi} showLive={false}>
+                        {e.name ?? `MMSI ${e.mmsi}`}
+                      </VesselHover>
                       {flagged ? (
                         <span className="ml-1 text-rose-400" title="Sanctioned">
                           ⚠

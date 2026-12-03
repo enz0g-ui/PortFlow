@@ -19,6 +19,7 @@ import { BriefBar } from "../../BriefBar";
 import { Network } from "../../Network";
 import { TrackMap } from "../../TrackMap";
 import { WatchButton } from "../../WatchButton";
+import { liveHref } from "../../../components/VesselHover";
 import { NextSteps, type NextStep } from "../../NextSteps";
 import { UnlockCard } from "../../UnlockCard";
 import { Outlook } from "../../Outlook";
@@ -333,6 +334,13 @@ export default async function VesselRecordPage({
             </div>
             <div className="flex flex-wrap gap-2 print:hidden">
               <WatchButton mmsi={v.mmsi} label="◉ Watch" />
+              <Link
+                href={liveHref(v.mmsi, v.lastSeen?.place)}
+                prefetch={false}
+                className="rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-600 hover:text-sky-200"
+              >
+                See live
+              </Link>
               <Link
                 href={`/brief/vessel/${v.mmsi}/report${days !== 90 ? `?d=${days}` : ""}`}
                 className="rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500"

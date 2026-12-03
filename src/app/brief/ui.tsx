@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { VesselHover } from "../components/VesselHover";
 import type { ContactTier, Place, SignalKind } from "@/lib/brief";
 
 // Petits éléments partagés par le Briefing et la fiche navire.
@@ -116,17 +117,14 @@ export function VesselLink({
   sanctioned?: boolean;
 }) {
   return (
-    <Link
-      href={`/brief/vessel/${mmsi}`}
-      className="font-medium text-slate-100 underline-offset-2 hover:text-sky-300 hover:underline"
-    >
+    <VesselHover mmsi={mmsi}>
       {sanctioned ? (
         <span className="mr-1 text-red-400" title="On a sanctions list">
           ●
         </span>
       ) : null}
       {name || `MMSI ${mmsi}`}
-    </Link>
+    </VesselHover>
   );
 }
 

@@ -849,6 +849,15 @@ export default function Dashboard({
     const initialTankers = params.get("tankers");
     if (initialPort) setPortId(initialPort);
     if (initialMmsi) setSelectedMmsi(Number(initialMmsi));
+    // Lien « See live » depuis une fiche ou un aperçu : centre sur la dernière
+    // position connue (le navire peut être hors du port affiché) et ouvre le
+    // panneau du navire.
+    const lat = Number(params.get("lat"));
+    const lon = Number(params.get("lon"));
+    if (initialMmsi && params.get("lat") && Number.isFinite(lat) && Number.isFinite(lon)) {
+      setPanTo({ lat, lon, tick: Date.now() });
+    }
+    if (initialMmsi && params.get("open") === "1") setDetailOpen(true);
     if (
       initialFilter === "anchored" ||
       initialFilter === "underway" ||

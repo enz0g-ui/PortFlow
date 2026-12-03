@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useI18n } from "@/lib/i18n/context";
 import { CARGO_LABELS } from "@/lib/cargo";
 import { formatEtaLocal, timezoneForLongitude } from "@/lib/portTime";
@@ -283,6 +284,12 @@ export function VesselDetailPanel({
                 </svg>
               </button>
             ) : null}
+            <Link
+              href={`/brief/vessel/${mmsi}`}
+              className="rounded border border-sky-700 bg-sky-500/10 px-2 py-1 text-xs font-medium text-sky-200 hover:bg-sky-500/20"
+            >
+              {t("bridge.openRecord")} →
+            </Link>
             <button
               onClick={onClose}
               className="rounded border border-slate-700 px-2 py-1 text-xs text-slate-300 hover:border-sky-500 hover:text-sky-300"

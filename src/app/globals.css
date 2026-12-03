@@ -435,6 +435,11 @@ body {
 
 /* Point « live » du handoff : pulsation opacité + échelle (distincte de
    pf-pulse landing qui n'anime que l'opacité). */
+@keyframes pf-pop {
+  from { opacity: 0; translate: 0 4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
 @keyframes pf-live-dot {
   0%,
   100% {

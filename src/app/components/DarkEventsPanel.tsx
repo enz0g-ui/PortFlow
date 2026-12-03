@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@/lib/i18n/context";
+import { VesselHover } from "./VesselHover";
 import { CARGO_LABELS } from "@/lib/cargo";
 import type { CargoClass } from "@/lib/types";
 
@@ -85,7 +86,9 @@ export function DarkEventsPanel({ events, selectedMmsi, onSelect }: Props) {
               >
                 <div className="flex items-baseline justify-between">
                   <span className="font-medium text-slate-100">
-                    {e.name ?? `MMSI ${e.mmsi}`}
+                    <VesselHover mmsi={e.mmsi} showLive={false}>
+                      {e.name ?? `MMSI ${e.mmsi}`}
+                    </VesselHover>
                     {isOpen ? (
                       <span className="ml-1 inline-block rounded bg-rose-500/20 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-rose-300">
                         {tp("darkEvents.statusOpen")}

@@ -37,6 +37,9 @@ export const RTL_LOCALES: ReadonlySet<Locale> = new Set(["ar"]);
 type Messages = Record<string, string>;
 
 const fr: Messages = {
+  "bridge.contact": "Dossier",
+  "bridge.contactTitle": "Ouvrir le dossier de cette rencontre",
+  "bridge.openRecord": "Ouvrir la fiche",
   "app.title": "Port Flow",
   "app.subtitle": "tanker intelligence",
   "app.tagline":
@@ -323,6 +326,9 @@ const fr: Messages = {
 };
 
 const en: Messages = {
+  "bridge.contact": "Dossier",
+  "bridge.contactTitle": "Open the record of this meeting",
+  "bridge.openRecord": "Open record",
   "app.title": "Port Flow",
   "app.subtitle": "tanker intelligence",
   "app.tagline":
@@ -609,6 +615,9 @@ const en: Messages = {
 };
 
 const nl: Messages = {
+  "bridge.contact": "Dossier",
+  "bridge.contactTitle": "Open het dossier van deze ontmoeting",
+  "bridge.openRecord": "Open dossier",
   "app.title": "Port Flow",
   "app.subtitle": "tanker intelligence",
   "app.tagline":
@@ -727,6 +736,9 @@ const nl: Messages = {
 };
 
 const de: Messages = {
+  "bridge.contact": "Dossier",
+  "bridge.contactTitle": "Akte dieses Treffens öffnen",
+  "bridge.openRecord": "Akte öffnen",
   "app.title": "Port Flow",
   "app.subtitle": "tanker intelligence",
   "app.tagline":
@@ -845,6 +857,9 @@ const de: Messages = {
 };
 
 const es: Messages = {
+  "bridge.contact": "Expediente",
+  "bridge.contactTitle": "Abrir el expediente de este encuentro",
+  "bridge.openRecord": "Abrir ficha",
   "app.title": "Port Flow",
   "app.subtitle": "tanker intelligence",
   "app.tagline":
@@ -964,6 +979,9 @@ const es: Messages = {
 };
 
 const ar: Messages = {
+  "bridge.contact": "الملف",
+  "bridge.contactTitle": "فتح ملف هذا اللقاء",
+  "bridge.openRecord": "فتح الملف",
   "app.title": "Port Flow",
   "app.subtitle": "تحليلات الناقلات",
   "app.tagline":
@@ -1082,6 +1100,9 @@ const ar: Messages = {
 };
 
 const zh: Messages = {
+  "bridge.contact": "档案",
+  "bridge.contactTitle": "打开此次相遇的档案",
+  "bridge.openRecord": "打开档案",
   "app.title": "Port Flow",
   "app.subtitle": "油轮情报",
   "app.tagline": "实时多港口 AIS · 预测 ETA · 对比广播 ETA",
@@ -1197,6 +1218,9 @@ const zh: Messages = {
 };
 
 const ja: Messages = {
+  "bridge.contact": "記録",
+  "bridge.contactTitle": "この接触の記録を開く",
+  "bridge.openRecord": "記録を開く",
   "app.title": "Port Flow",
   "app.subtitle": "タンカーインテリジェンス",
   "app.tagline":
