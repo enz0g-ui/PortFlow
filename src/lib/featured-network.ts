@@ -1,3 +1,4 @@
+import { staticFor } from "./brief";
 import { db } from "./db";
 import { getNetwork, type Network, type NetNode } from "./screen";
 
@@ -12,6 +13,9 @@ import { getNetwork, type Network, type NetNode } from "./screen";
 const DAYS = 90;
 const TTL_MS = 30 * 60_000;
 const MAX_CANDIDATES = 40;
+// Port Flow parle de tankers : le navire au centre en est un.
+const TANKERS = new Set(["crude", "product", "chemical", "lng", "lpg"]);
+const POOL = 400;
 const MIN_SHIPS_MET = 3;
 // Navette : un meme partenaire rencontre autant de fois en 90 jours releve de
 // la routine (avitaillement, ligne reguliere), pas d'un signal. Une toile qui
@@ -99,9 +103,13 @@ function compute(now: number): FeaturedNetwork | null {
            ) GROUP BY m, p
          ) WHERE meetings < ?3 GROUP BY m ORDER BY partners DESC LIMIT ?2`,
       )
-      .all(since, MAX_CANDIDATES, SHUTTLE_MEETINGS) as Array<{ m: number; partners: number }>;
+      .all(since, POOL, SHUTTLE_MEETINGS) as Array<{ m: number; partners: number }>;
+    const stat = staticFor(rows.map((r) => r.m));
+    const tankers = rows
+      .filter((r) => TANKERS.has(stat.get(r.m)?.cargo_class ?? ""))
+      .slice(0, MAX_CANDIDATES);
     let best: { net: Network; s: number } | null = null;
-    for (const { m } of rows) {
+    for (const { m } of tankers) {
       const net = getNetwork(m, DAYS);
       const center = net.nodes.find((n) => n.ring === 0);
       if (!center?.identified) continue;
