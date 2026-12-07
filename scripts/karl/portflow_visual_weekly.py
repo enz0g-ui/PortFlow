@@ -34,7 +34,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-ENABLED = False  # passe à True après validation de Laurent (premier post)
+ENABLED = True  # validé par Laurent le 07/12/2026 (1er post le 08/12)
 REPO = Path.home() / "portflow-staging"  # contient scripts/render-web-card.mjs
 OUT = HERE / "visual"
 CREDS = "/home/enz0g/.config/linkedin-bot/gmail_creds.json"
@@ -103,7 +103,8 @@ Ships not on a list are shown by type and flag only. See it live: {link}
 def build_text(stats: dict, day: date) -> str:
     kind_key = (stats.get("centerLabel") or "").split("·")[0].strip()
     kind = KIND.get(kind_key, "ship")
-    tpl = TEMPLATES[day.isocalendar()[1] % len(TEMPLATES)]
+    # +1 : la semaine 50 (1er post validé, 08/12/2026) prend le gabarit 1.
+    tpl = TEMPLATES[(day.isocalendar()[1] + 1) % len(TEMPLATES)]
     return tpl.format(
         kind=kind,
         met=stats["shipsMet"],
