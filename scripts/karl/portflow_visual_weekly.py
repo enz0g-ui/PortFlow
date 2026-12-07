@@ -102,7 +102,7 @@ Ships not on a list are shown by type and flag only. See it live: {link}
 
 def build_text(stats: dict, day: date) -> str:
     kind_key = (stats.get("centerLabel") or "").split("·")[0].strip()
-    kind = KIND.get(kind_key, "tanker")
+    kind = KIND.get(kind_key, "ship")
     tpl = TEMPLATES[day.isocalendar()[1] % len(TEMPLATES)]
     return tpl.format(
         kind=kind,
@@ -234,7 +234,7 @@ def publish(dry: bool) -> int:
     from linkedin_video import crosspost_image
 
     alt = (
-        f"Network diagram: one {KIND.get(stats['centerLabel'].split('·')[0].strip(), 'tanker')} "
+        f"Network diagram: one {KIND.get(stats["centerLabel"].split("·")[0].strip(), "ship")} "
         f"at the centre, {stats['shipsMet']} ships met at sea around it, "
         f"{stats['secondRing']} more on an outer ring. Ships not on a sanctions list "
         "are labelled by type and flag only."
