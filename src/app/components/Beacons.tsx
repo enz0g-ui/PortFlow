@@ -15,6 +15,8 @@ import { track } from "../brief/track";
 export function Beacons({ view }: { view?: string }) {
   useEffect(() => {
     if (view) track(view);
+    // Visite venue d'un post LinkedIn (liens ?src=li publiés par Karl).
+    if (view && new URLSearchParams(window.location.search).get("src") === "li") track("land.from_li");
     const mm = (el: Element) => {
       const v = Number(el.getAttribute("data-ev-m"));
       return Number.isInteger(v) && v > 0 ? v : undefined;

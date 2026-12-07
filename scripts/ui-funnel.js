@@ -33,6 +33,7 @@ const webCta = count("land.web_cta");
 
 console.log(`Landing, ${days} derniers jours\n`);
 console.log(`  Visites (JS)                 ${view}`);
+console.log(`    dont venues de LinkedIn    ${count("land.from_li")}`);
 console.log(`  Toile vue (40 % à l'écran)   ${webView}   ${pct(webView, view)} des visites`);
 console.log(`  Clic sur la toile            ${webClick}   ${pct(webClick, webView)} des vues de la toile`);
 console.log(`  Arrivée sur la fiche         ${arrive}   ${pct(arrive, webClick)} des clics`);

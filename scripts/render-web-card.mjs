@@ -27,6 +27,12 @@ const spanAt = h2.indexOf('<span class="block');
 const line1 = strip(spanAt > 0 ? h2.slice(0, spanAt) : h2);
 const line2 = spanAt > 0 ? strip(h2.slice(spanAt)) : "";
 
+// Comptes et nature du navire central, pour le texte du post.
+const centerLabel = strip((svg.match(/font-size="15"[^>]*>([^<]*)</) ?? [])[1] ?? "");
+const listed = (svg.match(/fill="#4a1820"/g) ?? []).length;
+const shipsMet = Number((line1.match(/(\d+) ships met/) ?? [])[1] ?? 0);
+const secondRing = Number((line2.match(/(\d+) more/) ?? [])[1] ?? 0);
+
 // Rendu statique : sans animations (les nœuds partent à opacité 0 en CSS) ni
 // pulsations.
 svg = svg
@@ -77,4 +83,4 @@ const card = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"
 </svg>`;
 
 await sharp(Buffer.from(card)).png().toFile(out);
-console.log(JSON.stringify({ out, line1, line2 }));
+console.log(JSON.stringify({ out, line1, line2, centerLabel, shipsMet, secondRing, listed }));
