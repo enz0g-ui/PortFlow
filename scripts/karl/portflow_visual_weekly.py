@@ -234,7 +234,7 @@ def publish(dry: bool) -> int:
     from linkedin_video import crosspost_image
 
     alt = (
-        f"Network diagram: one {KIND.get(stats["centerLabel"].split("·")[0].strip(), "ship")} "
+        f"Network diagram: one {KIND.get(stats['centerLabel'].split('·')[0].strip(), 'ship')} "
         f"at the centre, {stats['shipsMet']} ships met at sea around it, "
         f"{stats['secondRing']} more on an outer ring. Ships not on a sanctions list "
         "are labelled by type and flag only."
