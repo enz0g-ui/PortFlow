@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Attributions } from "../components/Attributions";
+import { Beacons } from "../components/Beacons";
 import { NewsletterForm } from "../components/NewsletterForm";
 import {
   changeText,
@@ -58,6 +59,7 @@ function ChangeRow({ c }: { c: SanctionsChange }) {
               href={`/brief/screen?q=${c.imo}`}
               prefetch={false}
               rel="nofollow"
+              data-ev="land.sc_imo"
               className="text-sky-400 hover:text-sky-300"
             >
               IMO {c.imo}
@@ -97,6 +99,7 @@ export default async function SanctionsChangesPage({ searchParams }: { searchPar
   }
   return (
     <main className="mx-auto flex w-full max-w-[1000px] flex-1 flex-col gap-8 p-6">
+      <Beacons view="land.sc_view" li="land.sc_from_li" />
       <header className="flex items-center justify-between text-xs">
         <Link href="/" className="text-slate-400 hover:text-slate-200">
           ← Port Flow
@@ -189,6 +192,7 @@ export default async function SanctionsChangesPage({ searchParams }: { searchPar
         </div>
         <Link
           href="/pricing"
+          data-ev="land.sc_plans"
           className="rounded bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400"
         >
           See plans →
@@ -201,7 +205,9 @@ export default async function SanctionsChangesPage({ searchParams }: { searchPar
           Congestion, chokepoints and listed ships: one email a week, numbers
           first.
         </p>
-        <NewsletterForm source="sanctions-changes" />
+        <div data-ev="land.sc_news" data-ev-on="submit" className="contents">
+          <NewsletterForm source="sanctions-changes" />
+        </div>
       </section>
 
       <p className="max-w-3xl text-xs leading-relaxed text-slate-500">

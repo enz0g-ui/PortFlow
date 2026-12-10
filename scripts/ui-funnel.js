@@ -64,6 +64,16 @@ for (const [ev, label] of [
   console.log(`  ${label.padEnd(28)} ${n}   ${pct(n, view)} des visites`);
 }
 
+console.log("\nPage /sanctions-changes :");
+for (const [ev, label] of [
+  ["land.sc_view", "Visites (JS)"],
+  ["land.sc_from_li", "  dont venues de LinkedIn"],
+  ["land.sc_imo", "Clic sur un IMO"],
+  ["land.sc_plans", "Clic « See plans »"],
+  ["land.sc_news", "Inscription newsletter"],
+])
+  console.log(`  ${label.padEnd(28)} ${count(ev)}`);
+
 console.log("\nTous les événements :");
 for (const r of db
   .prepare("SELECT ev, COUNT(*) AS n FROM ui_events WHERE ts >= ? GROUP BY ev ORDER BY n DESC")
