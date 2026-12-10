@@ -91,9 +91,9 @@ def build_text(s: dict) -> str:
             )
         else:
             lines.append(
-                f"{k} of the {n} were already on another list we follow; "
+                f"{k} of the {n} {'was' if k == 1 else 'were'} already on another list we follow; "
                 f"{'the other is' if n - k == 1 else 'the others are'} on none of them. "
-                "Checking a ship against one list only misses that."
+                "Screening against one list only can miss a ship that the other lists do not name."
             )
     else:
         lines.append("")
