@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/session";
 import { DemoButton } from "./components/DemoButton";
-import { LiveBenchmark } from "./components/LiveBenchmark";
 import { GlobeBackdrop } from "./components/GlobeBackdrop";
 import { DashboardCarousel } from "./components/DashboardCarousel";
 import { NewsletterForm } from "./components/NewsletterForm";
@@ -248,9 +247,9 @@ export default async function Home({
         </section>
       ) : null}
 
-      {/* ETA : la deuxième promesse, avec sa preuve mesurée */}
+      {/* ETA : la deuxième promesse */}
       <section className="border-t border-slate-800">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[1fr_420px]">
+        <div className="mx-auto grid max-w-6xl items-end gap-8 px-6 py-16 lg:grid-cols-[1fr_auto] lg:gap-12">
         <div>
           <div className="mb-5 inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-sky-500">
             Real-time AIS · 51 ports · 13 chokepoints
@@ -265,7 +264,8 @@ export default async function Home({
           <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-400">
             Predicted ETAs, live congestion and chokepoint alerts, on one desk.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+        </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div data-ev="land.demo" className="[&>button]:!bg-sky-500 [&>button]:!text-[#06121d] [&>button]:px-6 [&>button]:py-3 [&>button]:text-base [&>button]:font-semibold hover:[&>button]:!bg-sky-400">
               <DemoButton />
             </div>
@@ -276,8 +276,6 @@ export default async function Home({
               Demurrage calculator — free
             </Link>
           </div>
-        </div>
-        <LiveBenchmark />
         </div>
       </section>
 
