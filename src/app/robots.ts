@@ -12,6 +12,7 @@ export default function robots(): MetadataRoute.Robots {
         "/sign-up",
         "/welcome",
         "/widget/",
+        "/fleet-watch/",
         // Fiches navire, preuves et criblage : déjà en noindex, et le
         // graphe génère une infinité d'URL (?t=…) — les robots d'IA y
         // faisaient ~600 000 requêtes/jour en nov. 2026.

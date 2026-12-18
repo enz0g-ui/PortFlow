@@ -6,7 +6,7 @@ import { Attributions } from "../components/Attributions";
 
 export default function LegalPage() {
   const { tp } = useI18n();
-  const rows = [1, 2, 3, 4, 5, 6] as const;
+  const rows = [1, 2, 3, 4, 5, 6, 7] as const;
   return (
     <main className="mx-auto flex w-full max-w-[1000px] flex-1 flex-col gap-6 p-6">
       <header className="flex items-center justify-between">

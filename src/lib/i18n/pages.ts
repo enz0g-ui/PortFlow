@@ -599,6 +599,14 @@ const fr: PageMessages = {
   "legal.privacy.row6.purpose": "Audit, sécurité, anti-abus",
   "legal.privacy.row6.basis": "Intérêt légitime",
   "legal.privacy.row6.retention": "90 jours rolling",
+  "legal.privacy.row7.data":
+    "E-mail + liste de navires laissés sur une vérification de flotte",
+  "legal.privacy.row7.purpose":
+    "Envoi du CSV, alertes pendant 30 jours si vous les confirmez, réponse de notre part sauf si vous cochez la case",
+  "legal.privacy.row7.basis":
+    "Exécution de votre demande ; intérêt légitime pour la prise de contact (refus possible dès la saisie)",
+  "legal.privacy.row7.retention":
+    "30 jours sans confirmation, sinon 12 mois après la fin ; effaçable à tout moment depuis chaque e-mail",
   "legal.privacy.subTitle": "Sous-traitants (sub-processors)",
   "legal.privacy.sub.clerk":
     "Clerk Inc. (US) — authentification utilisateur · clerk.com (DPA disponible)",
@@ -609,7 +617,7 @@ const fr: PageMessages = {
   "legal.privacy.sub.cloudflare":
     "Cloudflare Inc. (US) — DNS + DDoS · cloudflare.com (DPA + SCCs)",
   "legal.privacy.sub.resend":
-    "Resend Inc. (US) — envoi emails d'alertes (si activé) · resend.com (DPA)",
+    "Resend Inc. (US) — envoi des e-mails (alertes, CSV demandé) · resend.com (DPA)",
   "legal.privacy.sub.aisstream":
     "aisstream.io — flux AIS public (pas de donnée personnelle utilisateur transmise)",
   "legal.privacy.sub.copernicus":
@@ -1322,6 +1330,14 @@ const en: PageMessages = {
   "legal.privacy.row6.purpose": "Audit, security, anti-abuse",
   "legal.privacy.row6.basis": "Legitimate interest",
   "legal.privacy.row6.retention": "90 days rolling",
+  "legal.privacy.row7.data":
+    "Email + list of ships left on a fleet check",
+  "legal.privacy.row7.purpose":
+    "Sending the CSV, alerts for 30 days if you confirm them, a follow-up from us unless you tick the box",
+  "legal.privacy.row7.basis":
+    "Carrying out your request; legitimate interest for the follow-up (you can refuse on the form)",
+  "legal.privacy.row7.retention":
+    "30 days if not confirmed, otherwise 12 months after the end; erasable at any time from every email",
   "legal.privacy.subTitle": "Sub-processors",
   "legal.privacy.sub.clerk":
     "Clerk Inc. (US) — user authentication · clerk.com (DPA available)",
@@ -1332,7 +1348,7 @@ const en: PageMessages = {
   "legal.privacy.sub.cloudflare":
     "Cloudflare Inc. (US) — DNS + DDoS · cloudflare.com (DPA + SCCs)",
   "legal.privacy.sub.resend":
-    "Resend Inc. (US) — alert email delivery (when enabled) · resend.com (DPA)",
+    "Resend Inc. (US) — email delivery (alerts, requested CSV) · resend.com (DPA)",
   "legal.privacy.sub.aisstream":
     "aisstream.io — public AIS feed (no user personal data transmitted)",
   "legal.privacy.sub.copernicus":
@@ -1756,6 +1772,14 @@ const nl: PageMessages = {
   "legal.privacy.row6.purpose": "Audit, beveiliging, anti-misbruik",
   "legal.privacy.row6.basis": "Gerechtvaardigd belang",
   "legal.privacy.row6.retention": "90 dagen rolling",
+  "legal.privacy.row7.data":
+    "E-mail + scheepslijst achtergelaten bij een vlootcontrole",
+  "legal.privacy.row7.purpose":
+    "Verzending van de CSV, 30 dagen meldingen als u die bevestigt, een bericht van ons tenzij u het vakje aanvinkt",
+  "legal.privacy.row7.basis":
+    "Uitvoering van uw verzoek; gerechtvaardigd belang voor het contact (weigeren kan op het formulier)",
+  "legal.privacy.row7.retention":
+    "30 dagen zonder bevestiging, anders 12 maanden na afloop; op elk moment te wissen via elke e-mail",
   "legal.privacy.subTitle": "Verwerkers (sub-processors)",
   "legal.privacy.sub.clerk":
     "Clerk Inc. (VS) — gebruikersauthenticatie · clerk.com (DPA beschikbaar)",
@@ -1766,7 +1790,7 @@ const nl: PageMessages = {
   "legal.privacy.sub.cloudflare":
     "Cloudflare Inc. (VS) — DNS + DDoS · cloudflare.com (DPA + SCCs)",
   "legal.privacy.sub.resend":
-    "Resend Inc. (VS) — verzending alert-e-mails (indien geactiveerd) · resend.com (DPA)",
+    "Resend Inc. (VS) — verzending van e-mails (meldingen, gevraagde CSV) · resend.com (DPA)",
   "legal.privacy.sub.aisstream":
     "aisstream.io — publieke AIS-feed (geen persoonsgegevens van gebruiker doorgegeven)",
   "legal.privacy.sub.copernicus":
@@ -2197,6 +2221,14 @@ const de: PageMessages = {
   "legal.privacy.row6.purpose": "Audit, Sicherheit, Anti-Missbrauch",
   "legal.privacy.row6.basis": "Berechtigtes Interesse",
   "legal.privacy.row6.retention": "90 Tage rolling",
+  "legal.privacy.row7.data":
+    "E-Mail + Schiffsliste aus einer Flottenprüfung",
+  "legal.privacy.row7.purpose":
+    "Versand der CSV, 30 Tage Meldungen nach Ihrer Bestätigung, eine Nachricht von uns, sofern Sie das Kästchen nicht ankreuzen",
+  "legal.privacy.row7.basis":
+    "Ausführung Ihrer Anfrage; berechtigtes Interesse für die Kontaktaufnahme (Ablehnung im Formular möglich)",
+  "legal.privacy.row7.retention":
+    "30 Tage ohne Bestätigung, sonst 12 Monate nach Ende; jederzeit über jede E-Mail löschbar",
   "legal.privacy.subTitle": "Auftragsverarbeiter (Sub-Processors)",
   "legal.privacy.sub.clerk":
     "Clerk Inc. (USA) — Nutzerauthentifizierung · clerk.com (DPA verfügbar)",
@@ -2207,7 +2239,7 @@ const de: PageMessages = {
   "legal.privacy.sub.cloudflare":
     "Cloudflare Inc. (USA) — DNS + DDoS · cloudflare.com (DPA + SCCs)",
   "legal.privacy.sub.resend":
-    "Resend Inc. (USA) — Versand Alarm-E-Mails (bei Aktivierung) · resend.com (DPA)",
+    "Resend Inc. (USA) — Versand von E-Mails (Meldungen, angeforderte CSV) · resend.com (DPA)",
   "legal.privacy.sub.aisstream":
     "aisstream.io — öffentlicher AIS-Feed (keine Nutzer-Personendaten übertragen)",
   "legal.privacy.sub.copernicus":
@@ -2638,6 +2670,14 @@ const es: PageMessages = {
   "legal.privacy.row6.purpose": "Auditoría, seguridad, anti-abuso",
   "legal.privacy.row6.basis": "Interés legítimo",
   "legal.privacy.row6.retention": "90 días rolling",
+  "legal.privacy.row7.data":
+    "Email + lista de buques dejados en una verificación de flota",
+  "legal.privacy.row7.purpose":
+    "Envío del CSV, alertas durante 30 días si las confirma, un mensaje nuestro salvo que marque la casilla",
+  "legal.privacy.row7.basis":
+    "Ejecución de su solicitud; interés legítimo para el contacto (puede rechazarlo en el formulario)",
+  "legal.privacy.row7.retention":
+    "30 días sin confirmación; si no, 12 meses tras el final; se puede borrar en cualquier momento desde cada email",
   "legal.privacy.subTitle": "Encargados (sub-processors)",
   "legal.privacy.sub.clerk":
     "Clerk Inc. (EE. UU.) — autenticación de usuario · clerk.com (DPA disponible)",
@@ -2648,7 +2688,7 @@ const es: PageMessages = {
   "legal.privacy.sub.cloudflare":
     "Cloudflare Inc. (EE. UU.) — DNS + DDoS · cloudflare.com (DPA + SCCs)",
   "legal.privacy.sub.resend":
-    "Resend Inc. (EE. UU.) — envío de emails de alerta (si activado) · resend.com (DPA)",
+    "Resend Inc. (EE. UU.) — envío de emails (alertas, CSV solicitado) · resend.com (DPA)",
   "legal.privacy.sub.aisstream":
     "aisstream.io — feed AIS público (no se transmite ningún dato personal del usuario)",
   "legal.privacy.sub.copernicus":

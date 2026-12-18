@@ -32,7 +32,7 @@ const PERSONAS = [
   {
     tag: "Charterers & brokers",
     pain: "You fix a ship in minutes; the due diligence shouldn't take a day or a five-figure seat.",
-    gain: "Paste or import the fleet, get a verdict per ship, download the CSV, watch it for new contacts.",
+    gain: "Paste or import the fleet, get a verdict per ship and the CSV by email, with 30 days of free monitoring.",
   },
   {
     tag: "Commodity traders",

@@ -246,6 +246,9 @@ export async function register() {
   startSeaAlerts();
   const { startListAlerts } = await import("./lib/list-alerts");
   startListAlerts();
+  // Surveillance gratuite de 30 jours demandée sur /brief/screen.
+  const { startFleetWatch } = await import("./lib/fleet-watch");
+  startFleetWatch();
 
   // Nettoyage UNIQUE des doublons mouillage / rencontres (fenêtre glissante
   // → une ligne par passage, ~97 % de doublons mesurés en oct. 2026). Les
