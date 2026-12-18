@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { DemoButton } from "./components/DemoButton";
 import { GlobeBackdrop } from "./components/GlobeBackdrop";
 import { DashboardCarousel } from "./components/DashboardCarousel";
-import { NewsletterForm } from "./components/NewsletterForm";
+import { AskForm } from "./components/AskForm";
 import { TickerBar } from "./components/TickerBar";
 import { ScreenBox } from "./brief/ScreenBox";
 import { peekBrief } from "@/lib/brief";
@@ -407,23 +407,24 @@ export default async function Home({
         </div>
       </section>
 
-      {/* Weekly brief + final CTA — split panel */}
+      {/* Demande de chiffres + final CTA — split panel */}
       <section className="border-t border-slate-800">
         <div className="mx-auto grid max-w-6xl lg:grid-cols-2">
           <div className="px-6 py-11 lg:border-r lg:border-slate-800 lg:px-10">
             <h2 className="mb-1.5 text-lg font-semibold text-slate-100">
-              The weekly data brief
+              Tell us what you follow
             </h2>
             <p className="mb-4 max-w-md text-[13px] leading-relaxed text-slate-400">
-              Congestion anomalies, chokepoint moves, precision updates — one
-              email a week, numbers first. The same briefs published on{" "}
+              A port, a chokepoint, a route, a list of ships. We send you the
+              figures we have on it, or tell you if we have none. Our public
+              data briefs are on{" "}
               <Link href="/news" className="underline hover:text-slate-200">
                 /news
               </Link>
               .
             </p>
             <div className="max-w-md">
-              <NewsletterForm source="landing" />
+              <AskForm source="landing" example="Tanker waiting time in Rotterdam" />
             </div>
           </div>
           <div className="flex flex-col justify-center border-t border-slate-800 px-6 py-11 lg:border-t-0 lg:px-10">

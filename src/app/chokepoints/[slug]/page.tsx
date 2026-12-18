@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Attributions } from "../../components/Attributions";
 import { DemoButton } from "../../components/DemoButton";
-import { NewsletterForm } from "../../components/NewsletterForm";
+import { AskForm } from "../../components/AskForm";
 import { ListBadges, VesselLink } from "../../brief/ui";
 import { CHOKEPOINT_PAGES, chokepointPage, chokepointStats, fmtAvg } from "@/lib/chokepoint-pages";
 
@@ -204,12 +204,12 @@ export default async function ChokepointDetail({ params }: { params: Promise<{ s
       </section>
 
       <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-5">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">The weekly data brief</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">Tell us what you follow</h2>
         <p className="mb-3 mt-1 max-w-xl text-sm text-slate-400">
-          Congestion, chokepoints and listed ships: one email a week, numbers
-          first.
+          Transits, tankers, listed ships: say what matters to you at {c.name}.
+          We send you the figures we have, or tell you if we have none.
         </p>
-        <NewsletterForm source={`chokepoint-${c.slug}`} />
+        <AskForm source={`chokepoint-${c.slug}`} example={`Tanker transits at ${c.name}`} />
       </section>
 
       <nav className="flex flex-wrap gap-2" aria-label="Other chokepoints">

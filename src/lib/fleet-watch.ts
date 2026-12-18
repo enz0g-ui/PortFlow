@@ -1,8 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { contactTier, placeFor, sanctionedIndex, staticFor, TIER_LABEL, vesselRole } from "./brief";
+import { notifyRequests, purgeRequests } from "./data-requests";
 import { db } from "./db";
 import { log } from "./log";
-import { mailReady, probeMail, sendMail } from "./mailer";
+import { esc, mailReady, notifyOwner, probeMail, sendMail } from "./mailer";
 import { listLabel } from "./sanctions-changes";
 import type { ScreenRow } from "./screen";
 import { screenCsv } from "./screen-csv";
@@ -161,16 +162,6 @@ function tallyText(rows: ScreenRow[]): string {
   const n = (v: ScreenRow["verdict"]) => rows.filter((r) => r.verdict === v).length;
   const parts = [`${rows.length} ship${rows.length > 1 ? "s" : ""} checked`, `${n("sanctioned")} listed`, `${n("exposed")} exposed`];
   return parts.join(", ");
-}
-
-async function notifyOwner(subject: string, lines: string[]): Promise<void> {
-  const to = process.env.LEADS_EMAIL ?? "contact@portflow.uk";
-  await sendMail({
-    to,
-    subject: `[Port Flow] ${subject}`,
-    text: lines.join("\n"),
-    html: lines.map((l) => `<p>${esc(l)}</p>`).join(""),
-  });
 }
 
 /** Démarre la surveillance (bouton de la page de confirmation). */
@@ -429,10 +420,6 @@ function footFor(w: FleetWatch): string {
   return `You asked for this monitoring on portflow.uk. It stops by itself on ${end}. Stop it now or erase your data: ${SITE}/fleet-watch/${w.token}`;
 }
 
-function esc(v: string): string {
-  return v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
 const linkify = (v: string) =>
   esc(v).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" style="color:#0369a1">${u.replace(/^https?:\/\//, "").replace(/[a-f0-9]{24,}$/, "…")}</a>`);
 
@@ -472,8 +459,10 @@ export function startFleetWatch(intervalMs = 10 * 60_000): void {
     if (running) return;
     running = true;
     try {
+      purgeRequests();
       await probeMail();
       if (!mailReady()) return; // rien n'est marqué envoyé : on reprendra plus tard
+      await notifyRequests();
       const r = await scanFleetWatches();
       if (r.mails || r.ended) log.info("fleet-watch", r);
     } catch (err) {

@@ -74,6 +74,15 @@ if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='fleet_w
   console.log(`  ${"Surveillances confirmées".padEnd(28)} ${fw.ok ?? 0} sur ${fw.n} demandes, ${fw.al ?? 0} alertes envoyées`);
 }
 
+if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='data_requests'").get()) {
+  const rq = db
+    .prepare("SELECT source, COUNT(*) n, SUM(notified_at IS NULL) w FROM data_requests WHERE created_at >= ? GROUP BY source ORDER BY n DESC")
+    .all(since);
+  console.log("\nDemandes de chiffres (« Tell us what you follow ») :");
+  if (rq.length === 0) console.log("  aucune");
+  for (const r of rq) console.log(`  ${r.source.padEnd(28)} ${r.n}${r.w ? `   (${r.w} avis pas encore parti)` : ""}`);
+}
+
 console.log("\nTous les événements :");
 for (const r of db
   .prepare("SELECT ev, COUNT(*) AS n FROM ui_events WHERE ts >= ? GROUP BY ev ORDER BY n DESC")

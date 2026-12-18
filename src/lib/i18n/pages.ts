@@ -607,6 +607,10 @@ const fr: PageMessages = {
     "Exécution de votre demande ; intérêt légitime pour la prise de contact (refus possible dès la saisie)",
   "legal.privacy.row7.retention":
     "30 jours sans confirmation, sinon 12 mois après la fin ; effaçable à tout moment depuis chaque e-mail",
+  "legal.privacy.row8.data": "E-mail et question laissés dans un formulaire « Tell us what you follow »",
+  "legal.privacy.row8.purpose": "Répondre à votre demande",
+  "legal.privacy.row8.basis": "Exécution de votre demande",
+  "legal.privacy.row8.retention": "12 mois ; effacés plus tôt sur simple demande",
   "legal.privacy.subTitle": "Sous-traitants (sub-processors)",
   "legal.privacy.sub.clerk":
     "Clerk Inc. (US) — authentification utilisateur · clerk.com (DPA disponible)",
@@ -1338,6 +1342,10 @@ const en: PageMessages = {
     "Carrying out your request; legitimate interest for the follow-up (you can refuse on the form)",
   "legal.privacy.row7.retention":
     "30 days if not confirmed, otherwise 12 months after the end; erasable at any time from every email",
+  "legal.privacy.row8.data": "Email and question left in a \"Tell us what you follow\" form",
+  "legal.privacy.row8.purpose": "Answering your request",
+  "legal.privacy.row8.basis": "Carrying out your request",
+  "legal.privacy.row8.retention": "12 months; erased earlier if you ask",
   "legal.privacy.subTitle": "Sub-processors",
   "legal.privacy.sub.clerk":
     "Clerk Inc. (US) — user authentication · clerk.com (DPA available)",
@@ -1780,6 +1788,10 @@ const nl: PageMessages = {
     "Uitvoering van uw verzoek; gerechtvaardigd belang voor het contact (weigeren kan op het formulier)",
   "legal.privacy.row7.retention":
     "30 dagen zonder bevestiging, anders 12 maanden na afloop; op elk moment te wissen via elke e-mail",
+  "legal.privacy.row8.data": "E-mail en vraag achtergelaten in een formulier \"Tell us what you follow\"",
+  "legal.privacy.row8.purpose": "Beantwoorden van uw verzoek",
+  "legal.privacy.row8.basis": "Uitvoering van uw verzoek",
+  "legal.privacy.row8.retention": "12 maanden; eerder gewist op verzoek",
   "legal.privacy.subTitle": "Verwerkers (sub-processors)",
   "legal.privacy.sub.clerk":
     "Clerk Inc. (VS) — gebruikersauthenticatie · clerk.com (DPA beschikbaar)",
@@ -2229,6 +2241,10 @@ const de: PageMessages = {
     "Ausführung Ihrer Anfrage; berechtigtes Interesse für die Kontaktaufnahme (Ablehnung im Formular möglich)",
   "legal.privacy.row7.retention":
     "30 Tage ohne Bestätigung, sonst 12 Monate nach Ende; jederzeit über jede E-Mail löschbar",
+  "legal.privacy.row8.data": "E-Mail und Frage aus einem Formular „Tell us what you follow“",
+  "legal.privacy.row8.purpose": "Beantwortung Ihrer Anfrage",
+  "legal.privacy.row8.basis": "Ausführung Ihrer Anfrage",
+  "legal.privacy.row8.retention": "12 Monate; auf Wunsch früher gelöscht",
   "legal.privacy.subTitle": "Auftragsverarbeiter (Sub-Processors)",
   "legal.privacy.sub.clerk":
     "Clerk Inc. (USA) — Nutzerauthentifizierung · clerk.com (DPA verfügbar)",
@@ -2678,6 +2694,10 @@ const es: PageMessages = {
     "Ejecución de su solicitud; interés legítimo para el contacto (puede rechazarlo en el formulario)",
   "legal.privacy.row7.retention":
     "30 días sin confirmación; si no, 12 meses tras el final; se puede borrar en cualquier momento desde cada email",
+  "legal.privacy.row8.data": "Email y pregunta dejados en un formulario \"Tell us what you follow\"",
+  "legal.privacy.row8.purpose": "Responder a su solicitud",
+  "legal.privacy.row8.basis": "Ejecución de su solicitud",
+  "legal.privacy.row8.retention": "12 meses; se borran antes si lo pide",
   "legal.privacy.subTitle": "Encargados (sub-processors)",
   "legal.privacy.sub.clerk":
     "Clerk Inc. (EE. UU.) — autenticación de usuario · clerk.com (DPA disponible)",

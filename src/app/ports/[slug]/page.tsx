@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Attributions } from "../../components/Attributions";
 import { DemoButton } from "../../components/DemoButton";
-import { NewsletterForm } from "../../components/NewsletterForm";
+import { AskForm } from "../../components/AskForm";
 import { PORTS, PORTS_BY_ID } from "@/lib/ports";
 import { computeKpiSnapshot } from "@/lib/kpi";
 import { meta } from "@/lib/store";
@@ -188,13 +188,14 @@ export default async function PortPage({
 
       <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-5">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
-          The weekly data brief
+          Tell us what you follow
         </h2>
         <p className="mb-3 mt-1 max-w-xl text-sm text-slate-400">
-          Congestion anomalies, chokepoint moves and new figures across
-          51 ports — one email a week, numbers first.
+          Waiting time, arrivals, listed ships: say what matters to you at{" "}
+          {port.name}. We send you the figures we have, or tell you if we have
+          none.
         </p>
-        <NewsletterForm source={`port-${port.id}`} />
+        <AskForm source={`port-${port.id}`} example={`Waiting time at ${port.name}`} />
       </section>
 
       <footer className="border-t border-slate-800 pt-3">
