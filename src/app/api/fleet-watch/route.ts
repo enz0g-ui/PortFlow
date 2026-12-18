@@ -49,5 +49,9 @@ export async function POST(req: NextRequest) {
   if (r.error === "limit") {
     return NextResponse.json({ error: "Too many requests today. Write to contact@portflow.uk and we will send it." }, { status: 429 });
   }
-  return NextResponse.json({ error: "The email could not be sent. Please try again in a moment." }, { status: 502 });
+  // 503 et non 502 : Cloudflare remplace le corps des 502 par sa propre page.
+  return NextResponse.json(
+    { error: "The email could not be sent. Reload this page to download the CSV directly." },
+    { status: 503 },
+  );
 }

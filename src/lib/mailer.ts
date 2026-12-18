@@ -14,6 +14,36 @@ export interface Mail {
   unsubscribeUrl?: string;
 }
 
+// Partagé par globalThis : l'instrumentation et les routes n'ont pas les mêmes
+// instances de module.
+const state = globalThis as unknown as { __pfMailOk?: boolean };
+
+/** L'envoi fonctionne-t-il ? En production, faux tant que la clé n'est pas vérifiée. */
+export function mailReady(): boolean {
+  if (process.env.NODE_ENV !== "production" && !process.env.RESEND_API_KEY) return true;
+  return state.__pfMailOk === true;
+}
+
+/** Vérifie la clé sans rien envoyer (au démarrage puis à chaque passage). */
+export async function probeMail(): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return;
+  try {
+    const r = await fetch("https://api.resend.com/domains", {
+      headers: { authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(10_000),
+    });
+    // Une clé limitée à l'envoi est refusée ici, mais elle est valable.
+    const name = r.ok ? "" : ((await r.json().catch(() => ({}))) as { name?: string }).name;
+    const ok = r.ok || name === "restricted_api_key";
+    if (!ok && r.status >= 500) return;
+    if (!ok && state.__pfMailOk !== false) log.warn("mail key refused", { status: r.status, name });
+    state.__pfMailOk = ok;
+  } catch {
+    /* réseau : on garde le dernier état connu */
+  }
+}
+
 export async function sendMail(m: Mail): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -49,6 +79,7 @@ export async function sendMail(m: Mail): Promise<boolean> {
       signal: AbortSignal.timeout(15_000),
     });
     if (!r.ok) log.warn("mail refused", { status: r.status });
+    state.__pfMailOk = r.ok;
     return r.ok;
   } catch (err) {
     log.warn("mail failed", { error: (err as Error).message });

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { parseQuery, screenVessels, EXPOSURE_DAYS, type Verdict } from "@/lib/screen";
 import { getCurrentUser } from "@/lib/auth/session";
+import { mailReady } from "@/lib/mailer";
 import { Beacons } from "../../components/Beacons";
 import { BriefBar } from "../BriefBar";
 import { FleetMailForm } from "../FleetMailForm";
@@ -75,7 +76,8 @@ export default async function ScreenPage({
   const q = typeof sp.q === "string" ? sp.q : "";
   const inputs = parseQuery(q);
   const user = await getCurrentUser();
-  const signedIn = user != null && !user.isDemo;
+  // Sans compte, le CSV part par e-mail ; envoi en panne : téléchargement direct.
+  const direct = (user != null && !user.isDemo) || !mailReady();
   const { rows, at: now } = screenVessels(inputs);
   const sorted = rows
     .slice()
@@ -243,7 +245,7 @@ export default async function ScreenPage({
               </table>
             </div>
 
-            {signedIn ? (
+            {direct ? (
               <div className="mt-6 flex flex-wrap items-center gap-4 rounded-md border border-sky-800/60 bg-sky-950/40 px-4 py-3 text-sm">
                 <span className="text-slate-200">
                   Want to know the moment one of these ships meets a listed vessel or goes dark?
