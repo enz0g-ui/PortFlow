@@ -12,17 +12,17 @@ import { useEffect, useState } from "react";
  */
 const SLIDES = [
   {
-    src: "/carousel/globe.jpg",
+    src: "/carousel/globe-1218.jpg",
     alt: "Port Flow live dashboard — world AIS mesh on an interactive globe",
     caption: "The AIS mesh — 51 ports on one globe, live vessel counts",
   },
   {
-    src: "/carousel/port.jpg",
+    src: "/carousel/port-1218.jpg",
     alt: "Port Flow live dashboard — Rotterdam port view with colour-coded vessels",
     caption: "Port view — every vessel colour-coded, zones and trails live",
   },
   {
-    src: "/carousel/analytics.jpg",
+    src: "/carousel/analytics-1218.jpg",
     alt: "Port Flow live dashboard — flows, fleet mix and dark-fleet signals",
     caption: "Flows, fleet mix, dark-fleet signals — the numbers behind the map",
   },
