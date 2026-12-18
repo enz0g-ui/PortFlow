@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cleanEmail, createWatch } from "@/lib/fleet-watch";
+import { ipLimiter } from "@/lib/ip-limit";
 import { parseQuery, screenVessels } from "@/lib/screen";
 
 export const dynamic = "force-dynamic";
@@ -7,21 +8,7 @@ export const dynamic = "force-dynamic";
 // Demande du CSV par e-mail + 30 jours de surveillance (après confirmation).
 // L'IP sert seulement à limiter les abus, en mémoire : jamais enregistrée.
 
-const WINDOW_MS = 24 * 3_600_000;
-const MAX_PER_IP = 5;
-const hits = new Map<string, number[]>();
-
-function ipAllowed(req: NextRequest): boolean {
-  const ip =
-    req.headers.get("cf-connecting-ip")?.trim() || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const now = Date.now();
-  for (const [k, v] of hits) if (v.every((t) => t < now - WINDOW_MS)) hits.delete(k);
-  const mine = (hits.get(ip) ?? []).filter((t) => t >= now - WINDOW_MS);
-  if (mine.length >= MAX_PER_IP) return false;
-  mine.push(now);
-  hits.set(ip, mine);
-  return true;
-}
+const ipAllowed = ipLimiter(5);
 
 export async function POST(req: NextRequest) {
   const b = (await req.json().catch(() => null)) as {

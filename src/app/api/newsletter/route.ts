@@ -1,68 +1,43 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { cleanSource, cleanTopic, notifyRequests, saveRequest } from "@/lib/data-requests";
+import { cleanEmail } from "@/lib/fleet-watch";
+import { ipLimiter } from "@/lib/ip-limit";
+import { log } from "@/lib/log";
 
-/**
- * Weekly data-brief signup via Resend Audiences.
- *
- * Env (production):
- *   RESEND_API_KEY      — Resend API key
- *   RESEND_AUDIENCE_ID  — audience "Port Flow data brief" (resend.com/audiences)
- *
- * When either is missing (dev), the subscription is logged and accepted so
- * the UI flow stays testable — same convention as the rest of the app's
- * optional integrations.
- */
-export async function POST(req: Request) {
-  let email = "";
-  let source = "unknown";
+export const dynamic = "force-dynamic";
+
+// Formulaire « Tell us what you follow » (AskForm). L'adresse garde son nom
+// d'origine : des pages en cache l'appellent encore. La demande est d'abord
+// enregistrée ; un avis au propriétaire en panne ne la fait donc pas échouer.
+
+const ipAllowed = ipLimiter(5);
+
+export async function POST(req: NextRequest) {
+  const b = (await req.json().catch(() => null)) as {
+    email?: unknown;
+    topic?: unknown;
+    source?: unknown;
+    website?: unknown;
+  } | null;
+  if (!b) return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
+  // Champ piège, invisible pour un humain : on répond comme si tout allait bien.
+  if (b.website) return NextResponse.json({ ok: true });
+  const email = cleanEmail(b.email);
+  if (!email) {
+    return NextResponse.json({ ok: false, error: "This email address does not look right." }, { status: 400 });
+  }
+  const tooMany = { ok: false, error: "Too many requests today. Please try again tomorrow." };
+  if (!ipAllowed(req)) return NextResponse.json(tooMany, { status: 429 });
   try {
-    const body = (await req.json()) as { email?: string; source?: string };
-    email = (body.email ?? "").trim().toLowerCase();
-    source = (body.source ?? "unknown").trim().slice(0, 64);
-  } catch {
+    const r = saveRequest({ email, topic: cleanTopic(b.topic), source: cleanSource(b.source) });
+    if (r === "limit") return NextResponse.json(tooMany, { status: 429 });
+  } catch (err) {
+    log.warn("data request not saved", { error: (err as Error).message });
     return NextResponse.json(
-      { ok: false, error: "Invalid request body" },
-      { status: 400 },
+      { ok: false, error: "Your request could not be saved. Please try again in a moment." },
+      { status: 503 },
     );
   }
-
-  const emailRe = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
-  if (!emailRe.test(email)) {
-    return NextResponse.json(
-      { ok: false, error: "Invalid email address" },
-      { status: 400 },
-    );
-  }
-
-  const apiKey = process.env.RESEND_API_KEY;
-  const audienceId = process.env.RESEND_AUDIENCE_ID;
-
-  if (!apiKey || !audienceId) {
-    console.log(`[newsletter] (no Resend configured) ${email} src=${source}`);
-    return NextResponse.json({ ok: true });
-  }
-
-  const res = await fetch(
-    `https://api.resend.com/audiences/${audienceId}/contacts`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, unsubscribed: false }),
-    },
-  );
-
-  if (!res.ok && res.status !== 409) {
-    // 409 = already subscribed → treated as success.
-    const detail = await res.text().catch(() => "");
-    console.error(`[newsletter] Resend ${res.status}: ${detail.slice(0, 200)}`);
-    return NextResponse.json(
-      { ok: false, error: "Subscription failed, please retry" },
-      { status: 502 },
-    );
-  }
-
-  console.log(`[newsletter] subscribed ${email} src=${source}`);
+  void notifyRequests().catch((err) => log.warn("data request notice failed", { error: (err as Error).message }));
   return NextResponse.json({ ok: true });
 }

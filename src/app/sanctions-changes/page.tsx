@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Attributions } from "../components/Attributions";
 import { Beacons } from "../components/Beacons";
-import { NewsletterForm } from "../components/NewsletterForm";
+import { AskForm } from "../components/AskForm";
 import {
   changeText,
   getChanges,
@@ -200,13 +200,13 @@ export default async function SanctionsChangesPage({ searchParams }: { searchPar
       </section>
 
       <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-5">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">The weekly data brief</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">Tell us what you follow</h2>
         <p className="mb-3 mt-1 max-w-xl text-sm text-slate-400">
-          Congestion, chokepoints and listed ships: one email a week, numbers
-          first.
+          A ship, a fleet, a sanctions list: we send you what we have on it, or
+          tell you if we have nothing.
         </p>
         <div data-ev="land.sc_news" data-ev-on="submit" className="contents">
-          <NewsletterForm source="sanctions-changes" />
+          <AskForm source="sanctions-changes" example="Tankers removed from the OFAC list" />
         </div>
       </section>
 

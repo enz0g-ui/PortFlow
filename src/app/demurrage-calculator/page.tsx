@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Attributions } from "../components/Attributions";
 import { DemoButton } from "../components/DemoButton";
 import { DemurrageCalculator } from "../components/DemurrageCalculator";
-import { NewsletterForm } from "../components/NewsletterForm";
+import { AskForm } from "../components/AskForm";
 import { PORTS } from "@/lib/ports";
 
 // Free tool page: demurrage exposure from LIVE anchored-dwell data. The one
@@ -112,13 +112,13 @@ export default async function DemurrageCalculatorPage({
 
       <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-5">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
-          The weekly data brief
+          Tell us what you follow
         </h2>
         <p className="mb-3 mt-1 max-w-xl text-sm text-slate-400">
-          Congestion anomalies and waiting-time surges across 51 ports — one
-          email a week.
+          Name the port or the route behind your claim. We send you the
+          waiting-time figures we have, or tell you if we have none.
         </p>
-        <NewsletterForm source="demurrage-calculator" />
+        <AskForm source="demurrage-calculator" example="Waiting time in Antwerp last month" />
       </section>
 
       <footer className="border-t border-slate-800 pt-3">

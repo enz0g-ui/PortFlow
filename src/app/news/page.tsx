@@ -4,7 +4,7 @@ import { listBriefs } from "@/lib/news/briefs";
 import { getNewsSignals } from "@/lib/news/signals";
 import { getWorldEvents } from "@/lib/news/world-events";
 import { CopyButton } from "../components/CopyButton";
-import { NewsletterForm } from "../components/NewsletterForm";
+import { AskForm } from "../components/AskForm";
 
 export const dynamic = "force-dynamic";
 
@@ -229,13 +229,13 @@ export default async function NewsPage() {
 
       <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-5">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
-          Get the briefs by email
+          Tell us what you follow
         </h2>
         <p className="mb-3 mt-1 max-w-xl text-sm text-slate-400">
-          One email a week with every new data brief — congestion anomalies,
-          chokepoint moves, precision updates.
+          A port, a chokepoint, a list of ships: we send you the figures we
+          have on it, or tell you if we have none.
         </p>
-        <NewsletterForm source="news" />
+        <AskForm source="news" example="Container ships through Suez" />
       </section>
 
       <footer className="border-t border-slate-800 pt-6 text-xs text-slate-500">

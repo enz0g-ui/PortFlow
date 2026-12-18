@@ -44,6 +44,21 @@ export async function probeMail(): Promise<void> {
   }
 }
 
+export function esc(v: string): string {
+  return v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/** Avis au propriétaire du site ; `replyTo` : l'adresse du visiteur, pour répondre directement. */
+export function notifyOwner(subject: string, lines: string[], replyTo?: string): Promise<boolean> {
+  return sendMail({
+    to: process.env.LEADS_EMAIL ?? "contact@portflow.uk",
+    subject: `[Port Flow] ${subject}`,
+    text: lines.join("\n"),
+    html: lines.map((l) => `<p>${esc(l)}</p>`).join(""),
+    replyTo,
+  });
+}
+
 export async function sendMail(m: Mail): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
