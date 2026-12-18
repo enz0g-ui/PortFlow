@@ -12,11 +12,11 @@ import { track } from "../brief/track";
  *   contenu si data-ev-on="submit".
  * `data-ev-m` porte un MMSI facultatif.
  */
-export function Beacons({ view }: { view?: string }) {
+export function Beacons({ view, li = "land.from_li" }: { view?: string; li?: string }) {
   useEffect(() => {
     if (view) track(view);
     // Visite venue d'un post LinkedIn (liens ?src=li publiés par Karl).
-    if (view && new URLSearchParams(window.location.search).get("src") === "li") track("land.from_li");
+    if (view && new URLSearchParams(window.location.search).get("src") === "li") track(li);
     const mm = (el: Element) => {
       const v = Number(el.getAttribute("data-ev-m"));
       return Number.isInteger(v) && v > 0 ? v : undefined;
@@ -50,7 +50,7 @@ export function Beacons({ view }: { view?: string }) {
       document.removeEventListener("click", onAct, true);
       document.removeEventListener("submit", onAct, true);
     };
-  }, [view]);
+  }, [view, li]);
   return null;
 }
 

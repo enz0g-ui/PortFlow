@@ -56,7 +56,7 @@ const FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: "Is it free?",
-    a: "Yes. Up to 50 ships per check, without an account, with a CSV export. Paid plans add longer vessel history, dated PDF reports and alerts.",
+    a: "Yes. Up to 50 ships per check, without an account. Leave an email to receive the CSV and have the same ships watched for 30 days, also free. Paid plans add longer vessel history, dated PDF reports and alerts.",
   },
   {
     q: "What does “Exposed” mean?",

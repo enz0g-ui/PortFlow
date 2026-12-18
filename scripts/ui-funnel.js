@@ -64,6 +64,16 @@ for (const [ev, label] of [
   console.log(`  ${label.padEnd(28)} ${n}   ${pct(n, view)} des visites`);
 }
 
+console.log("\nVérification de flotte (/brief/screen) :");
+console.log(`  ${"Visites (JS)".padEnd(28)} ${count("land.scr_view")}`);
+console.log(`  ${"E-mail laissé pour le CSV".padEnd(28)} ${count("land.scr_mail")}`);
+if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='fleet_watches'").get()) {
+  const fw = db
+    .prepare("SELECT COUNT(*) n, SUM(confirmed_at IS NOT NULL) ok, SUM(alerts_sent) al FROM fleet_watches WHERE created_at >= ?")
+    .get(since);
+  console.log(`  ${"Surveillances confirmées".padEnd(28)} ${fw.ok ?? 0} sur ${fw.n} demandes, ${fw.al ?? 0} alertes envoyées`);
+}
+
 console.log("\nTous les événements :");
 for (const r of db
   .prepare("SELECT ev, COUNT(*) AS n FROM ui_events WHERE ts >= ? GROUP BY ev ORDER BY n DESC")
