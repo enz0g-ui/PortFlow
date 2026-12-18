@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { contactTier, placeFor, sanctionedIndex, staticFor, TIER_LABEL, vesselRole } from "./brief";
 import { db } from "./db";
 import { log } from "./log";
-import { sendMail } from "./mailer";
+import { mailReady, probeMail, sendMail } from "./mailer";
 import { listLabel } from "./sanctions-changes";
 import type { ScreenRow } from "./screen";
 import { screenCsv } from "./screen-csv";
@@ -472,6 +472,8 @@ export function startFleetWatch(intervalMs = 10 * 60_000): void {
     if (running) return;
     running = true;
     try {
+      await probeMail();
+      if (!mailReady()) return; // rien n'est marqué envoyé : on reprendra plus tard
       const r = await scanFleetWatches();
       if (r.mails || r.ended) log.info("fleet-watch", r);
     } catch (err) {
@@ -480,6 +482,7 @@ export function startFleetWatch(intervalMs = 10 * 60_000): void {
       running = false;
     }
   };
+  void probeMail();
   setTimeout(() => {
     void tick();
     setInterval(() => void tick(), intervalMs).unref?.();

@@ -156,4 +156,15 @@ describe("fleet watch", () => {
     mailOk = true;
     assert.equal(n(), avant);
   });
+
+  it("signale l'envoi en panne, puis son retour", async () => {
+    const { mailReady, sendMail } = await import("../src/lib/mailer");
+    const m = { to: "x@example.com", subject: "s", html: "h", text: "t" };
+    mailOk = false;
+    await sendMail(m);
+    assert.equal(mailReady(), false);
+    mailOk = true;
+    await sendMail(m);
+    assert.equal(mailReady(), true);
+  });
 });
