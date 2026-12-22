@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type FormEvent, Suspense, useState } from "react";
+import { AskForm } from "../components/AskForm";
 
 function DemoForm() {
   const params = useSearchParams();
   const reason = params.get("reason");
   const expiredReason = reason === "demo_expired";
   const rateLimitedReason = reason === "rate_limited";
+  const demoOver = expiredReason || rateLimitedReason;
 
   const [code, setCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -113,6 +115,18 @@ function DemoForm() {
         </div>
       ) : null}
 
+      {demoOver ? (
+        <section className="space-y-3 rounded-lg border border-slate-800 bg-slate-900/60 p-5">
+          <h2 className="text-lg font-semibold">Tell us what you follow</h2>
+          <p className="text-sm text-slate-400">
+            No account needed. Name a port, a chokepoint, a route or a list of
+            ships: we send you the figures we have on it, or tell you if we have
+            none.
+          </p>
+          <AskForm source="demo-end" example="Tanker waiting time in Rotterdam" />
+        </section>
+      ) : null}
+
       <section className="space-y-3 rounded-lg border border-slate-800 bg-slate-900/60 p-5">
         <h2 className="text-lg font-semibold">Your personal code</h2>
         <p className="text-sm text-slate-400">
@@ -127,7 +141,9 @@ function DemoForm() {
             placeholder="e.g. JASON-26"
             spellCheck={false}
             autoComplete="off"
-            autoFocus
+            // Démo finie : le curseur ne doit pas faire défiler la page
+            // au-delà du formulaire « Tell us what you follow ».
+            autoFocus={!demoOver}
             disabled={submitting || anonPending}
             className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
           />
